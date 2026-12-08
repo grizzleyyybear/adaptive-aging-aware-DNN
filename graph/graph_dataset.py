@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 import random
 import hashlib
+import json
 from typing import Any, Callable, List, Optional
 
 import numpy as np
@@ -146,6 +147,10 @@ class AgingDataset(InMemoryDataset):
         self.seed = seed
         self._acc_cfg = self.cfg.accelerator
         self.physics = physics_mode(self.cfg)
+        if self.physics == "mechanism":
+            # Validate unsupported combinations even when a cache already exists.
+            from aging_models.aging_label_generator import AgingLabelGenerator
+            AgingLabelGenerator(cfg=self.cfg)
         self.horizon = int(self.cfg.model.get("prediction_horizon", self.HORIZON))
         self.dataset_source = str(self.cfg.dataset.get("source", "synthetic"))
         self.dataset_version = str(self.cfg.dataset.get("version", "synthetic-v1"))
@@ -186,6 +191,11 @@ class AgingDataset(InMemoryDataset):
         if self.physics == "mechanism":
             extra += (f"_mechanism_fv{self.FEATURE_SCHEMA_VERSION}"
                       f"_labels_v{self.LABEL_SCHEMA_VERSION}_hist{self.HISTORY_LENGTH}")
+            relevant = {name: OmegaConf.to_container(self.cfg.get(name, {}), resolve=True)
+                        for name in ("accelerator", "aging", "planning", "workloads")}
+            relevant["interval_seconds"] = self.SECONDS_PER_STEP
+            digest = hashlib.sha256(json.dumps(relevant, sort_keys=True).encode()).hexdigest()[:16]
+            extra += f"_cfg{digest}"
         return [f"aging_{source}_{version}_{tech}_{self.split}_{self.size}_mac{n_mac}_feat{self.FEATURE_DIM}{extra}.pt"]
 
     def download(self) -> None:

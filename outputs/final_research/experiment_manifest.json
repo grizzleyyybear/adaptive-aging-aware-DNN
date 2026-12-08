@@ -1,0 +1,159 @@
+{
+  "source_commit": "ff36e681b9850e698edf07523699c4c8a89c8b27",
+  "hardware": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "cpu_count": 12,
+    "torch_threads": 4,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "gpu_memory_bytes": 4294443008
+  },
+  "physics": "mechanism",
+  "config": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/configs/effective.yaml",
+  "status": "failed",
+  "legacy_protected": true,
+  "commands": [
+    {
+      "argv": [
+        "scripts/run_research_backend.py",
+        "--stage",
+        "audit"
+      ],
+      "started_utc": "2026-12-08T18:23:25.868373+00:00",
+      "seconds": 56.7564043780003,
+      "status": "completed_stage"
+    },
+    {
+      "argv": [
+        "scripts/run_research_backend.py",
+        "--stage",
+        "baseline"
+      ],
+      "started_utc": "2026-12-08T18:24:46.711926+00:00",
+      "seconds": 644.1536887020011,
+      "status": "completed_stage"
+    },
+    {
+      "argv": [
+        "scripts/run_research_backend.py",
+        "--stage",
+        "prediction"
+      ],
+      "started_utc": "2026-12-08T18:35:20.770574+00:00",
+      "seconds": 249.3150605200026,
+      "status": "interrupted_for_runner_fix"
+    },
+    {
+      "argv": [
+        "scripts/run_research_backend.py",
+        "--stage",
+        "prediction"
+      ],
+      "started_utc": "2026-12-08T18:39:39.151076+00:00",
+      "status": "terminated_signal_15"
+    },
+    {
+      "argv": [
+        "scripts/run_research_backend.py",
+        "--stage",
+        "prediction"
+      ],
+      "started_utc": "2026-12-08T18:51:05.453435+00:00",
+      "seconds": 895.7173688300027,
+      "status": "completed_stage"
+    },
+    {
+      "argv": [
+        "scripts/run_research_backend.py",
+        "--stage",
+        "prediction"
+      ],
+      "started_utc": "2026-12-08T19:06:58.758369+00:00",
+      "seconds": 185.17585457699897,
+      "status": "completed_stage"
+    },
+    {
+      "argv": [
+        "scripts/run_research_backend.py",
+        "--stage",
+        "control"
+      ],
+      "started_utc": "2026-12-08T19:11:07.177019+00:00",
+      "seconds": 478.9425046719989,
+      "status": "interrupted_for_normalization_fix"
+    },
+    {
+      "argv": [
+        "scripts/run_research_backend.py",
+        "--stage",
+        "control"
+      ],
+      "started_utc": "2026-12-08T19:19:14.107630+00:00",
+      "seconds": 1587.0922339559984,
+      "status": "completed_stage"
+    },
+    {
+      "argv": [
+        "scripts/run_research_backend.py",
+        "--stage",
+        "replay"
+      ],
+      "started_utc": "2026-12-08T19:44:58.386300+00:00",
+      "seconds": 4.80366123499698,
+      "status": "failed"
+    }
+  ],
+  "protected_release_unchanged": true,
+  "failures": [
+    {
+      "stage": "prediction",
+      "error": "Interrupted after static grid to fix duplicate family key in runtime selection; completed candidates retained and reused."
+    },
+    {
+      "stage": "prediction",
+      "error": "Process exited 143 (SIGTERM), without Python exception; completed candidate results retained. Restarting only missing candidates in detached process."
+    },
+    {
+      "stage": "control",
+      "error": "PPO observation normalization corrected to preserve categorical workload inputs and clip continuous normalized values; partial uncorrected policy retained, complete compatible NSGA scenarios reused."
+    },
+    {
+      "stage": "replay",
+      "error": "AssertionError('\\nNot equal to tolerance rtol=1e-05, atol=1e-07\\n\\nMismatched elements: 474 / 43680 (1.09%)\\nMax absolute difference among violations: 1.7508864e-05\\nMax relative difference among violations: 0.00047238\\n ACTUAL: array([[[0.145769, 0.049051, 0.001518],\\n        [0.152741, 0.051295, 0.001719],\\n        [0.149198, 0.052849, 0.002208],...\\n DESIRED: array([[[0.145769, 0.049051, 0.001518],\\n        [0.152741, 0.051295, 0.001719],\\n        [0.149198, 0.052849, 0.002208],...')"
+    }
+  ],
+  "artifact_hash_manifest": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/artifact_hashes.json",
+  "artifact_inventory_scope": "Output tree includes pre-existing preserved artifacts; only explicit final_metrics/figure/source references define this experiment.",
+  "source_snapshot": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/configs/source_snapshot_manifest.json",
+  "final_metrics": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/final_metrics.json",
+  "completed_experiments": {
+    "prediction_models": [
+      "static",
+      "temporal",
+      "scaled_temporal",
+      "scaled_temporal_node_only"
+    ],
+    "mapping_scenarios": 6,
+    "ppo_seeds": {
+      "ppo_without_temporal": [
+        "42",
+        "123",
+        "2026"
+      ],
+      "ppo_with_temporal": [
+        "42",
+        "123",
+        "2026"
+      ]
+    },
+    "figure_count": 34
+  },
+  "incomplete_experiments": [
+    "external silicon calibration",
+    "larger independent confirmation dataset",
+    "joint counterfactual mapping forecast training",
+    "long-budget PPO optimization and multiple optimization seeds"
+  ]
+}

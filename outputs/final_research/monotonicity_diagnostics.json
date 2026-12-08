@@ -1,0 +1,1846 @@
+{
+  "val": {
+    "static_seed_42": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 17744,
+        "fraction": 0.4602137151156759,
+        "trajectories_with_violation": 4284,
+        "maximum_drop": 0.028103306889533997
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 5382,
+          "fraction": 0.41876750700280113,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.028103306889533997
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5688,
+          "fraction": 0.4425770308123249,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.02383682131767273
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 6674,
+          "fraction": 0.5192966075319017,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.005109582794830203
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5326,
+        "fraction": 0.4144102085278556,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.013912026444450026
+      }
+    },
+    "static_seed_42_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "static_seed_42_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 17744,
+        "fraction": 0.4602137151156759,
+        "trajectories_with_violation": 4284,
+        "maximum_drop": 0.028103306889533997
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 5382,
+          "fraction": 0.41876750700280113,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.028103306889533997
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5688,
+          "fraction": 0.4425770308123249,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.02383682131767273
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 6674,
+          "fraction": 0.5192966075319017,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.005109582794830203
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5326,
+        "fraction": 0.4144102085278556,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.013912026444450026
+      }
+    },
+    "static_seed_123": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 17087,
+        "fraction": 0.4431735657225853,
+        "trajectories_with_violation": 4284,
+        "maximum_drop": 0.028260231018066406
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 5249,
+          "fraction": 0.4084189231248055,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.028260231018066406
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5348,
+          "fraction": 0.41612200435729846,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.023169055581092834
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 6490,
+          "fraction": 0.5049797696856521,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.010328025557100773
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5279,
+        "fraction": 0.4107531901649549,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.012819488614331909
+      }
+    },
+    "static_seed_123_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "static_seed_123_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 17087,
+        "fraction": 0.4431735657225853,
+        "trajectories_with_violation": 4284,
+        "maximum_drop": 0.028260231018066406
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 5249,
+          "fraction": 0.4084189231248055,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.028260231018066406
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5348,
+          "fraction": 0.41612200435729846,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.023169055581092834
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 6490,
+          "fraction": 0.5049797696856521,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.010328025557100773
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5279,
+        "fraction": 0.4107531901649549,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.012819488614331909
+      }
+    },
+    "static_seed_2026": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 18644,
+        "fraction": 0.48355638551716984,
+        "trajectories_with_violation": 4284,
+        "maximum_drop": 0.025702863931655884
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 5730,
+          "fraction": 0.4458450046685341,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.025702863931655884
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5625,
+          "fraction": 0.4376750700280112,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.020423859357833862
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 7289,
+          "fraction": 0.5671490818549642,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.014669572934508324
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5409,
+        "fraction": 0.4208683473389356,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.011232458159793152
+      }
+    },
+    "static_seed_2026_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "static_seed_2026_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 18644,
+        "fraction": 0.48355638551716984,
+        "trajectories_with_violation": 4284,
+        "maximum_drop": 0.025702863931655884
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 5730,
+          "fraction": 0.4458450046685341,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.025702863931655884
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5625,
+          "fraction": 0.4376750700280112,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.020423859357833862
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 7289,
+          "fraction": 0.5671490818549642,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.014669572934508324
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5409,
+        "fraction": 0.4208683473389356,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.011232458159793152
+      }
+    },
+    "temporal_seed_42": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 16334,
+        "fraction": 0.4236435314866687,
+        "trajectories_with_violation": 4277,
+        "maximum_drop": 0.03535845875740051
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 5224,
+          "fraction": 0.40647370059134763,
+          "trajectories_with_violation": 1421,
+          "maximum_drop": 0.03132200241088867
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5311,
+          "fraction": 0.4132430750077809,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.03535845875740051
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 5799,
+          "fraction": 0.4512138188608777,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.007257981225848198
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5138,
+        "fraction": 0.3997821350762527,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.017547536361962546
+      }
+    },
+    "temporal_seed_42_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "temporal_seed_42_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 16334,
+        "fraction": 0.4236435314866687,
+        "trajectories_with_violation": 4277,
+        "maximum_drop": 0.03535845875740051
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 5224,
+          "fraction": 0.40647370059134763,
+          "trajectories_with_violation": 1421,
+          "maximum_drop": 0.03132200241088867
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5311,
+          "fraction": 0.4132430750077809,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.03535845875740051
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 5799,
+          "fraction": 0.4512138188608777,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.007257981225848198
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5138,
+        "fraction": 0.3997821350762527,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.017547536361962546
+      }
+    },
+    "temporal_seed_123": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 16793,
+        "fraction": 0.43554829339143064,
+        "trajectories_with_violation": 4283,
+        "maximum_drop": 0.03686365485191345
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 4715,
+          "fraction": 0.3668689698101463,
+          "trajectories_with_violation": 1427,
+          "maximum_drop": 0.03686365485191345
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5918,
+          "fraction": 0.46047307812013694,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.03378888964653015
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 6160,
+          "fraction": 0.4793028322440087,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.011439144611358643
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5168,
+        "fraction": 0.4021164021164021,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.020147734368219955
+      }
+    },
+    "temporal_seed_123_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "temporal_seed_123_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 16793,
+        "fraction": 0.43554829339143064,
+        "trajectories_with_violation": 4283,
+        "maximum_drop": 0.03686365485191345
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 4715,
+          "fraction": 0.3668689698101463,
+          "trajectories_with_violation": 1427,
+          "maximum_drop": 0.03686365485191345
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5918,
+          "fraction": 0.46047307812013694,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.03378888964653015
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 6160,
+          "fraction": 0.4793028322440087,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.011439144611358643
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5168,
+        "fraction": 0.4021164021164021,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.020147734368219955
+      }
+    },
+    "temporal_seed_2026": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 17110,
+        "fraction": 0.4437701006328457,
+        "trajectories_with_violation": 4284,
+        "maximum_drop": 0.038043320178985596
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 5700,
+          "fraction": 0.44351073762838467,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.024662375450134277
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5505,
+          "fraction": 0.4283380018674136,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.038043320178985596
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 5905,
+          "fraction": 0.4594615624027389,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.009985165670514107
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5884,
+        "fraction": 0.4578275754746343,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.021703332429751754
+      }
+    },
+    "temporal_seed_2026_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "temporal_seed_2026_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 17110,
+        "fraction": 0.4437701006328457,
+        "trajectories_with_violation": 4284,
+        "maximum_drop": 0.038043320178985596
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 5700,
+          "fraction": 0.44351073762838467,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.024662375450134277
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 5505,
+          "fraction": 0.4283380018674136,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.038043320178985596
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 5905,
+          "fraction": 0.4594615624027389,
+          "trajectories_with_violation": 1428,
+          "maximum_drop": 0.009985165670514107
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 5884,
+        "fraction": 0.4578275754746343,
+        "trajectories_with_violation": 1428,
+        "maximum_drop": 0.021703332429751754
+      }
+    },
+    "physics_input_persistence": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "physics_metadata_persistence": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "physics_latest_conditions": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "oracle_persistence": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "training_mean": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 38556,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 12852,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 12852,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    }
+  },
+  "test": {
+    "static_seed_42": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 18239,
+        "fraction": 0.46395502645502645,
+        "trajectories_with_violation": 4368,
+        "maximum_drop": 0.027191132307052612
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 5372,
+          "fraction": 0.40995115995115994,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.027191132307052612
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5938,
+          "fraction": 0.45314407814407814,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.02647647261619568
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 6929,
+          "fraction": 0.5287698412698413,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.004894773010164499
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5314,
+        "fraction": 0.4055250305250305,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.01906935838051141
+      }
+    },
+    "static_seed_42_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "static_seed_42_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 18239,
+        "fraction": 0.46395502645502645,
+        "trajectories_with_violation": 4368,
+        "maximum_drop": 0.027191132307052612
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 5372,
+          "fraction": 0.40995115995115994,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.027191132307052612
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5938,
+          "fraction": 0.45314407814407814,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.02647647261619568
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 6929,
+          "fraction": 0.5287698412698413,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.004894773010164499
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5314,
+        "fraction": 0.4055250305250305,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.01906935838051141
+      }
+    },
+    "static_seed_123": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 17362,
+        "fraction": 0.44164631664631665,
+        "trajectories_with_violation": 4368,
+        "maximum_drop": 0.028440773487091064
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 5394,
+          "fraction": 0.4116300366300366,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.028440773487091064
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5410,
+          "fraction": 0.4128510378510378,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.019934728741645813
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 6558,
+          "fraction": 0.5004578754578755,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.009962995070964098
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5340,
+        "fraction": 0.4075091575091575,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.011038326960988332
+      }
+    },
+    "static_seed_123_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "static_seed_123_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 17362,
+        "fraction": 0.44164631664631665,
+        "trajectories_with_violation": 4368,
+        "maximum_drop": 0.028440773487091064
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 5394,
+          "fraction": 0.4116300366300366,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.028440773487091064
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5410,
+          "fraction": 0.4128510378510378,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.019934728741645813
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 6558,
+          "fraction": 0.5004578754578755,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.009962995070964098
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5340,
+        "fraction": 0.4075091575091575,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.011038326960988332
+      }
+    },
+    "static_seed_2026": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 19057,
+        "fraction": 0.4847629222629223,
+        "trajectories_with_violation": 4368,
+        "maximum_drop": 0.02150370180606842
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 5970,
+          "fraction": 0.4555860805860806,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.02150370180606842
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5702,
+          "fraction": 0.43513431013431014,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.021479249000549316
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 7385,
+          "fraction": 0.5635683760683761,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.014760232530534267
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5619,
+        "fraction": 0.4288003663003663,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.01071458267979325
+      }
+    },
+    "static_seed_2026_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "static_seed_2026_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 19057,
+        "fraction": 0.4847629222629223,
+        "trajectories_with_violation": 4368,
+        "maximum_drop": 0.02150370180606842
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 5970,
+          "fraction": 0.4555860805860806,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.02150370180606842
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5702,
+          "fraction": 0.43513431013431014,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.021479249000549316
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 7385,
+          "fraction": 0.5635683760683761,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.014760232530534267
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5619,
+        "fraction": 0.4288003663003663,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.01071458267979325
+      }
+    },
+    "temporal_seed_42": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 16612,
+        "fraction": 0.4225681725681726,
+        "trajectories_with_violation": 4368,
+        "maximum_drop": 0.035413771867752075
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 5410,
+          "fraction": 0.4128510378510378,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.023120716214179993
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5340,
+          "fraction": 0.4075091575091575,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.035413771867752075
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 5862,
+          "fraction": 0.44734432234432236,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.0089731365442276
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5341,
+        "fraction": 0.4075854700854701,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.01737703541293739
+      }
+    },
+    "temporal_seed_42_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "temporal_seed_42_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 16612,
+        "fraction": 0.4225681725681726,
+        "trajectories_with_violation": 4368,
+        "maximum_drop": 0.035413771867752075
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 5410,
+          "fraction": 0.4128510378510378,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.023120716214179993
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5340,
+          "fraction": 0.4075091575091575,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.035413771867752075
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 5862,
+          "fraction": 0.44734432234432236,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.0089731365442276
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5341,
+        "fraction": 0.4075854700854701,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.01737703541293739
+      }
+    },
+    "temporal_seed_123": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 17279,
+        "fraction": 0.439535002035002,
+        "trajectories_with_violation": 4366,
+        "maximum_drop": 0.03683885931968689
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 4852,
+          "fraction": 0.3702686202686203,
+          "trajectories_with_violation": 1454,
+          "maximum_drop": 0.03683885931968689
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5989,
+          "fraction": 0.4570360195360195,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.034692466259002686
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 6438,
+          "fraction": 0.4913003663003663,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.01101343845948577
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5319,
+        "fraction": 0.4059065934065934,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.019660031562671043
+      }
+    },
+    "temporal_seed_123_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "temporal_seed_123_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 17279,
+        "fraction": 0.439535002035002,
+        "trajectories_with_violation": 4366,
+        "maximum_drop": 0.03683885931968689
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 4852,
+          "fraction": 0.3702686202686203,
+          "trajectories_with_violation": 1454,
+          "maximum_drop": 0.03683885931968689
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5989,
+          "fraction": 0.4570360195360195,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.034692466259002686
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 6438,
+          "fraction": 0.4913003663003663,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.01101343845948577
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5319,
+        "fraction": 0.4059065934065934,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.019660031562671043
+      }
+    },
+    "temporal_seed_2026": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 17384,
+        "fraction": 0.4422059422059422,
+        "trajectories_with_violation": 4368,
+        "maximum_drop": 0.03947386145591736
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 5805,
+          "fraction": 0.4429945054945055,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.03581848740577698
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5533,
+          "fraction": 0.42223748473748474,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.03947386145591736
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 6046,
+          "fraction": 0.4613858363858364,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.009757702238857746
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5948,
+        "fraction": 0.4539072039072039,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.023782987101003544
+      }
+    },
+    "temporal_seed_2026_cumulative_max": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "temporal_seed_2026_validation_selected": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 17384,
+        "fraction": 0.4422059422059422,
+        "trajectories_with_violation": 4368,
+        "maximum_drop": 0.03947386145591736
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 5805,
+          "fraction": 0.4429945054945055,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.03581848740577698
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 5533,
+          "fraction": 0.42223748473748474,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.03947386145591736
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 6046,
+          "fraction": 0.4613858363858364,
+          "trajectories_with_violation": 1456,
+          "maximum_drop": 0.009757702238857746
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 5948,
+        "fraction": 0.4539072039072039,
+        "trajectories_with_violation": 1456,
+        "maximum_drop": 0.023782987101003544
+      }
+    },
+    "physics_input_persistence": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "physics_metadata_persistence": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "physics_latest_conditions": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "oracle_persistence": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    },
+    "training_mean": {
+      "tolerance": 1e-07,
+      "aggregate": {
+        "comparisons": 39312,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      },
+      "per_mechanism": {
+        "nbti": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "hci": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        },
+        "tddb": {
+          "comparisons": 13104,
+          "violations": 0,
+          "fraction": 0.0,
+          "trajectories_with_violation": 0,
+          "maximum_drop": 0.0
+        }
+      },
+      "composite": {
+        "comparisons": 13104,
+        "violations": 0,
+        "fraction": 0.0,
+        "trajectories_with_violation": 0,
+        "maximum_drop": 0.0
+      }
+    }
+  }
+}

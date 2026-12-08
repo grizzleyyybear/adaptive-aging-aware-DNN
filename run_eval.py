@@ -1,18 +1,11 @@
-"""
-Fast smoke evaluation — tests the full improved pipeline end-to-end.
+"""Snapshot predictor, trajectory head, NSGA-II and PPO experiment driver.
 
-Measures all key metrics with a small dataset for quick validation.
-For full results, increase DATASET_SIZE and PPO_ITERATIONS.
-
-Usage:
-    python run_eval.py              # fast smoke (< 5 min on CPU)
-    python run_eval.py --full       # full eval  (needs GPU, ~10 min)
-
-Previous baseline results (from simulator-backed data):
-    Predictor:  R² = 0.9925, MAE = 0.005
-    Trajectory: R² = 0.78,   MAE = 0.072
-    NSGA-II:    4-10 Pareto solutions, up to 63% peak aging reduction
-    PPO:        reward -0.61 → +0.36 over 40 iterations
+Use --smoke for execution checks or --quality for training. Learning thresholds
+from small runs do not establish scientific validation. --physics mechanism
+selects causal simulator labels; the history-based GRU comparison and integrated
+mechanism evaluation live in scripts/run_research_backend.py. Supply separate
+--ckpt-dir and --results-path for new legacy experiments to preserve the release.
+Mechanism runs default to isolated outputs/mechanism paths.
 """
 from __future__ import annotations
 
@@ -23,6 +16,27 @@ import sys
 import time
 import subprocess
 from pathlib import Path
+
+# Handle help before importing torch or creating any experiment artifacts. This
+# script historically parses its options at module scope for verification tools.
+if __name__ == "__main__" and ("--help" in sys.argv or "-h" in sys.argv):
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    for flag in ("smoke", "full", "quality", "ppo-only", "nsga-ppo-only", "opt-only",
+                 "resume", "fresh", "gpu-4gb", "rtx3050", "ultra-low-vram",
+                 "predict-only", "ppo-use-predictor"):
+        parser.add_argument("--" + flag, action="store_true")
+    for flag in ("device", "ckpt-dir", "results-path", "dataset-source", "workload-traces",
+                 "activity-traces", "aging-technology", "components", "pe-array"):
+        parser.add_argument("--" + flag)
+    parser.add_argument("--physics", choices=("legacy", "mechanism"), default="legacy")
+    for flag in ("dataset-size", "pred-epochs", "pred-patience", "traj-epochs", "traj-patience",
+                 "nsga-pop", "nsga-gen", "ppo-iters", "ppo-steps", "seed", "data-seed", "ppo-hidden"):
+        parser.add_argument("--" + flag, type=int)
+    for flag in ("aging-variation", "aging-recovery"):
+        parser.add_argument("--" + flag, type=float)
+    parser.print_help()
+    raise SystemExit(0)
 
 REPO_ROOT = Path(__file__).resolve().parent
 if str(REPO_ROOT) not in sys.path:
@@ -154,11 +168,15 @@ PE_ARRAY = [int(v) for v in _arg_value("--pe-array", "4,4", str).split(",")]
 PHYSICS = _arg_value("--physics", "legacy", str)
 if PHYSICS not in ("legacy", "mechanism"):
     raise SystemExit(f"--physics must be legacy or mechanism, got {PHYSICS!r}")
+if PHYSICS == "mechanism" and _CKPT_IDX is None:
+    CKPT_DIR = REPO_ROOT / "outputs" / "mechanism" / "checkpoints"
 
 TRAIN_EPOCHS = PRED_EPOCHS  # kept for backward compat display
 
 SEP = "=" * 68
 RESULTS_PATH = Path(sys.argv[_RESULTS_IDX + 1]) if _RESULTS_IDX is not None and _RESULTS_IDX + 1 < len(sys.argv) else (REPO_ROOT / "eval_results.json")
+if PHYSICS == "mechanism" and _RESULTS_IDX is None:
+    RESULTS_PATH = REPO_ROOT / "outputs" / "mechanism" / "eval_results.json"
 
 
 def _default_metric_dict():

@@ -146,7 +146,7 @@ class TrainingPipeline:
             )
         return self.criterion(preds, target)
 
-    def train(self) -> dict:
+    def train(self, evaluate_test: bool = True) -> dict:
         # For trajectory: monitor R² (higher=better). For predictor: monitor loss (lower=better).
         best_val_loss = float('-inf') if self.is_trajectory else float('inf')
         best_epoch = None
@@ -183,7 +183,7 @@ class TrainingPipeline:
                     log.info("[resume] %s already complete; loading best for eval", prefix.rstrip("_"))
                     if best_path.exists():
                         self.load_checkpoint(best_path)
-                    return self.evaluate(split='test')
+                    return self.evaluate(split='test' if evaluate_test else 'val')
                 log.info("[resume] %s resuming from epoch %d/%d (best=%.6f)",
                          prefix.rstrip("_"), start_epoch, self.epochs, best_val_loss)
             except Exception as exc:  # corrupt/incompatible state → start fresh
@@ -300,7 +300,7 @@ class TrainingPipeline:
         if self.device.type == "cuda":
             torch.cuda.synchronize(self.device)
         evaluation_start = time.perf_counter()
-        test_metrics = self.evaluate(split='test')
+        test_metrics = self.evaluate(split='test' if evaluate_test else 'val')
         if self.device.type == "cuda":
             torch.cuda.synchronize(self.device)
         evaluation_seconds = time.perf_counter() - evaluation_start
@@ -317,6 +317,7 @@ class TrainingPipeline:
             'stopped_early': stopped_early,
             'training_seconds': float(training_seconds),
             'evaluation_seconds': float(evaluation_seconds),
+            'evaluation_split': 'test' if evaluate_test else 'val',
             'peak_cuda_memory_bytes': peak_cuda_memory_bytes,
             'peak_cuda_memory_mb': (
                 float(peak_cuda_memory_bytes / (1024 ** 2)) if peak_cuda_memory_bytes is not None else None

@@ -87,6 +87,10 @@ class PPOTrainer:
         obs_shape = (env.observation_space.shape[0],)
         self.obs_normalizer = RunningMeanStd(shape=obs_shape)
         self.normalize_obs = bool(_cfg_get(config, "normalize_obs", True))
+        self.obs_clip = _cfg_get(config, "obs_clip", None)
+        self.obs_norm_exclude = np.asarray(_cfg_get(config, "obs_norm_exclude", []), dtype=int)
+        if np.any(self.obs_norm_exclude < 0) or np.any(self.obs_norm_exclude >= obs_shape[0]):
+            raise ValueError("Observation normalization exclusion index out of range")
 
         self.optimizer = optim.Adam(self.policy.parameters(), lr=self.learning_rate, eps=1e-5)
         target_iters = max(int(_cfg_get(config, "n_iterations", self.n_iterations)), 1)
@@ -101,25 +105,32 @@ class PPOTrainer:
 
         self._best_eval_reward = -float("inf")
         self.resume = bool(_cfg_get(config, "resume", True))
+        self._episode_return = 0.0
 
     def _normalize(self, obs: np.ndarray, update: bool = True) -> np.ndarray:
         if not self.normalize_obs:
             return obs
         if update:
             self.obs_normalizer.update(obs)
-        return self.obs_normalizer.normalize(obs).astype(np.float32)
+        normalized = self.obs_normalizer.normalize(obs).astype(np.float32)
+        if self.obs_clip is not None:
+            normalized = np.clip(normalized, -float(self.obs_clip), float(self.obs_clip))
+        normalized[self.obs_norm_exclude] = np.asarray(obs, dtype=np.float32)[self.obs_norm_exclude]
+        return normalized
 
     def train(self, total_timesteps: int | None = None) -> dict:
         total_timesteps = int(total_timesteps if total_timesteps is not None else self.total_timesteps_default)
         target_iterations = max(int(_cfg_get(self.config, "n_iterations", self.n_iterations)), 1)
 
         obs, _ = self.env.reset()
+        self._episode_return = 0.0
         obs = self._normalize(obs)
         global_step = 0
 
         metrics = {
             "reward": [], "policy_loss": [], "value_loss": [],
             "entropy": [], "approx_kl": [], "learning_rate": [],
+            "completed_episodes": [],
         }
 
         checkpoint_dir = Path(str(_cfg_get(self.config, "checkpoint_dir", "checkpoints")))
@@ -200,6 +211,7 @@ class PPOTrainer:
 
             mean_reward = float(np.mean(buffer.episode_rewards)) if buffer.episode_rewards else 0.0
             metrics["reward"].append(mean_reward)
+            metrics["completed_episodes"].append(len(buffer.episode_rewards))
             metrics["policy_loss"].append(update_metrics["policy_loss"])
             metrics["value_loss"].append(update_metrics["value_loss"])
             metrics["entropy"].append(update_metrics["entropy"])
@@ -242,6 +254,11 @@ class PPOTrainer:
                     self._best_eval_reward = eval_reward
                     atomic_torch_save(self.policy.state_dict(), best_path)
                     atomic_torch_save(self._obs_norm_state(), best_path.with_name("rl_policy_best_obs_norm.pt"))
+                # evaluate() advances/resets the same environment. The rollout's
+                # saved final observation no longer describes that state.
+                fresh_obs, _ = self.env.reset()
+                self._episode_return = 0.0
+                obs = self._normalize(fresh_obs)
 
             # Persist full PPO state every iteration for crash/timeout resume.
             _save_ppo_state(iter_done=iteration + 1, completed=False)
@@ -256,7 +273,9 @@ class PPOTrainer:
 
     def _obs_norm_state(self) -> dict:
         n = self.obs_normalizer
-        return {"mean": n.mean, "var": n.var, "count": n.count}
+        return {"mean": n.mean, "var": n.var, "count": n.count,
+                "clip": self.obs_clip, "exclude_indices": self.obs_norm_exclude.tolist(),
+                "enabled": self.normalize_obs}
 
     def _collect_rollouts(self, initial_obs: np.ndarray) -> RolloutBuffer:
         obs_items = []
@@ -268,7 +287,7 @@ class PPOTrainer:
 
         obs = np.asarray(initial_obs, dtype=np.float32)
         episode_rewards: list[float] = []
-        running_reward = 0.0
+        running_reward = self._episode_return
 
         for _ in range(self.n_steps):
             obs_tensor = torch.as_tensor(obs, dtype=torch.float32, device=self.device).unsqueeze(0)
@@ -295,8 +314,7 @@ class PPOTrainer:
             next_obs = np.asarray(next_obs, dtype=np.float32)
             obs = self._normalize(next_obs)
 
-        if not episode_rewards:
-            episode_rewards.append(running_reward)
+        self._episode_return = running_reward
 
         return RolloutBuffer(
             obs=torch.stack(obs_items),
@@ -338,7 +356,7 @@ class PPOTrainer:
         advantages = advantages.to(self.device)
         returns = returns.to(self.device)
 
-        advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)
+        advantages = (advantages - advantages.mean()) / (advantages.std(unbiased=False) + 1e-8)
 
         indices = np.arange(len(obs))
         policy_loss_epoch = 0.0
