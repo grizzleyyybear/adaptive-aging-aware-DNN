@@ -1,0 +1,1048 @@
+{
+  "val": {
+    "graphs": [
+      {
+        "graph_index": 381,
+        "age_clipped": false,
+        "initial_age_estimate_s": 328579.0479827637,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 508,
+        "age_clipped": false,
+        "initial_age_estimate_s": 219398.39323037927,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 143,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1740406.6773096274,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 345,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1721838.6942179152,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 216,
+        "age_clipped": false,
+        "initial_age_estimate_s": 415637.497847783,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 500,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1469384.9481985527,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 389,
+        "age_clipped": false,
+        "initial_age_estimate_s": 205555.711004617,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 250,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1715718.49420162,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 96,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1119790.712583092,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 74,
+        "age_clipped": false,
+        "initial_age_estimate_s": 613108.6308223528,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 315,
+        "age_clipped": false,
+        "initial_age_estimate_s": 874553.9577406811,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 333,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1453257.139354238,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 178,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1596721.1378091916,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 406,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1791632.8731206623,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 261,
+        "age_clipped": false,
+        "initial_age_estimate_s": 973428.5508784693,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 334,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1622474.8605003152,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 355,
+        "age_clipped": false,
+        "initial_age_estimate_s": 610229.8874329253,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 452,
+        "age_clipped": false,
+        "initial_age_estimate_s": 658011.7593156314,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 12,
+        "age_clipped": false,
+        "initial_age_estimate_s": 305396.70625245944,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 311,
+        "age_clipped": false,
+        "initial_age_estimate_s": 601156.1837450349,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 284,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1421925.80368264,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 468,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1172959.8748822713,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 429,
+        "age_clipped": false,
+        "initial_age_estimate_s": 87597.63524422291,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 84,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1310940.0700355517,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 341,
+        "age_clipped": false,
+        "initial_age_estimate_s": 756020.5141107321,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 104,
+        "age_clipped": false,
+        "initial_age_estimate_s": 850211.3215750735,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 383,
+        "age_clipped": false,
+        "initial_age_estimate_s": 36785.59658139082,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 131,
+        "age_clipped": false,
+        "initial_age_estimate_s": 851842.3362930019,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 25,
+        "age_clipped": false,
+        "initial_age_estimate_s": 226072.84320771295,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 254,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1762795.0909074016,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 484,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1033237.3201187844,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 116,
+        "age_clipped": false,
+        "initial_age_estimate_s": 324060.3525068858,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 494,
+        "age_clipped": false,
+        "initial_age_estimate_s": 990006.9272704606,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 470,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1079597.7082284663,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 33,
+        "age_clipped": false,
+        "initial_age_estimate_s": 700699.5207515388,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 376,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1246039.2278585678,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 140,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1325614.4856727167,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 460,
+        "age_clipped": false,
+        "initial_age_estimate_s": 960108.0586543543,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 138,
+        "age_clipped": false,
+        "initial_age_estimate_s": 823297.1569845863,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 203,
+        "age_clipped": false,
+        "initial_age_estimate_s": 739548.7613551475,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 252,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1512774.1695112272,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 511,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1438760.1499088772,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 445,
+        "age_clipped": false,
+        "initial_age_estimate_s": 705954.6376883106,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 133,
+        "age_clipped": false,
+        "initial_age_estimate_s": 79066.8563696715,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 364,
+        "age_clipped": false,
+        "initial_age_estimate_s": 562458.5013942603,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 37,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1426391.1545768324,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 260,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1357290.7922701475,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 296,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1555344.212919769,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 166,
+        "age_clipped": false,
+        "initial_age_estimate_s": 935552.1497227286,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 110,
+        "age_clipped": false,
+        "initial_age_estimate_s": 895762.1125323713,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 318,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1393020.1262609176,
+        "temperature_boundary_count": 0
+      }
+    ],
+    "clipped_age_graphs": 0,
+    "cutoff_reconstruction": {
+      "physics_input_persistence": {
+        "aggregate": {
+          "mae": 5.335378210380944e-09,
+          "mse": 1.3731786300922386e-16,
+          "rmse": 1.1718270478582745e-08,
+          "r2": 0.9999999999999837
+        },
+        "per_mechanism": {
+          "nbti": {
+            "mae": 9.923482057132487e-09,
+            "mse": 2.0123495418371318e-16,
+            "rmse": 1.418573065385471e-08,
+            "r2": 0.9999999999999711
+          },
+          "hci": {
+            "mae": 6.036272208433044e-09,
+            "mse": 2.107065313449355e-16,
+            "rmse": 1.4515733923744107e-08,
+            "r2": 0.9999999999999764
+          },
+          "tddb": {
+            "mae": 4.638036557730175e-11,
+            "mse": 1.2103499022866854e-20,
+            "rmse": 1.100159034997525e-10,
+            "r2": 0.9999999999992962
+          }
+        },
+        "per_horizon": [
+          {
+            "horizon": 1,
+            "mae": 5.335378210380944e-09,
+            "mse": 1.3731786300922386e-16,
+            "rmse": 1.1718270478582745e-08,
+            "r2": 0.9999999999999837
+          }
+        ],
+        "per_horizon_mechanism": [
+          {
+            "horizon": 1,
+            "mechanism": "nbti",
+            "mae": 9.923482057132487e-09,
+            "mse": 2.0123495418371318e-16,
+            "rmse": 1.418573065385471e-08,
+            "r2": 0.9999999999999711
+          },
+          {
+            "horizon": 1,
+            "mechanism": "hci",
+            "mae": 6.036272208433044e-09,
+            "mse": 2.107065313449355e-16,
+            "rmse": 1.4515733923744107e-08,
+            "r2": 0.9999999999999764
+          },
+          {
+            "horizon": 1,
+            "mechanism": "tddb",
+            "mae": 4.638036557730175e-11,
+            "mse": 1.2103499022866854e-20,
+            "rmse": 1.100159034997525e-10,
+            "r2": 0.9999999999992962
+          }
+        ],
+        "composite": {
+          "mae": 5.956745743569391e-09,
+          "mse": 1.0000257652920451e-16,
+          "rmse": 1.0000128825630423e-08,
+          "r2": 0.9999999999999756
+        }
+      },
+      "physics_metadata_persistence": {
+        "aggregate": {
+          "mae": 3.464399136417385e-09,
+          "mse": 4.5098573520179704e-17,
+          "rmse": 6.7155471497250096e-09,
+          "r2": 0.9999999999999947
+        },
+        "per_mechanism": {
+          "nbti": {
+            "mae": 8.042392095250391e-09,
+            "mse": 1.0627396121066535e-16,
+            "rmse": 1.030892628796352e-08,
+            "r2": 0.9999999999999848
+          },
+          "hci": {
+            "mae": 2.3473721719605585e-09,
+            "mse": 2.9021674235044306e-17,
+            "rmse": 5.3871768334670714e-09,
+            "r2": 0.9999999999999968
+          },
+          "tddb": {
+            "mae": 3.433142041204363e-12,
+            "mse": 8.511482945725056e-23,
+            "rmse": 9.225769857158293e-12,
+            "r2": 0.999999999999995
+          }
+        },
+        "per_horizon": [
+          {
+            "horizon": 1,
+            "mae": 3.464399136417385e-09,
+            "mse": 4.5098573520179704e-17,
+            "rmse": 6.7155471497250096e-09,
+            "r2": 0.9999999999999947
+          }
+        ],
+        "per_horizon_mechanism": [
+          {
+            "horizon": 1,
+            "mechanism": "nbti",
+            "mae": 8.042392095250391e-09,
+            "mse": 1.0627396121066535e-16,
+            "rmse": 1.030892628796352e-08,
+            "r2": 0.9999999999999848
+          },
+          {
+            "horizon": 1,
+            "mechanism": "hci",
+            "mae": 2.3473721719605585e-09,
+            "mse": 2.9021674235044306e-17,
+            "rmse": 5.3871768334670714e-09,
+            "r2": 0.9999999999999968
+          },
+          {
+            "horizon": 1,
+            "mechanism": "tddb",
+            "mae": 3.433142041204363e-12,
+            "mse": 8.511482945725056e-23,
+            "rmse": 9.225769857158293e-12,
+            "r2": 0.999999999999995
+          }
+        ],
+        "composite": {
+          "mae": 4.025223292195031e-09,
+          "mse": 3.059293369995881e-17,
+          "rmse": 5.531087930955248e-09,
+          "r2": 0.9999999999999926
+        }
+      },
+      "physics_latest_conditions": {
+        "aggregate": {
+          "mae": 5.335378210380944e-09,
+          "mse": 1.3731786300922386e-16,
+          "rmse": 1.1718270478582745e-08,
+          "r2": 0.9999999999999837
+        },
+        "per_mechanism": {
+          "nbti": {
+            "mae": 9.923482057132487e-09,
+            "mse": 2.0123495418371318e-16,
+            "rmse": 1.418573065385471e-08,
+            "r2": 0.9999999999999711
+          },
+          "hci": {
+            "mae": 6.036272208433044e-09,
+            "mse": 2.107065313449355e-16,
+            "rmse": 1.4515733923744107e-08,
+            "r2": 0.9999999999999764
+          },
+          "tddb": {
+            "mae": 4.638036557730175e-11,
+            "mse": 1.2103499022866854e-20,
+            "rmse": 1.100159034997525e-10,
+            "r2": 0.9999999999992962
+          }
+        },
+        "per_horizon": [
+          {
+            "horizon": 1,
+            "mae": 5.335378210380944e-09,
+            "mse": 1.3731786300922386e-16,
+            "rmse": 1.1718270478582745e-08,
+            "r2": 0.9999999999999837
+          }
+        ],
+        "per_horizon_mechanism": [
+          {
+            "horizon": 1,
+            "mechanism": "nbti",
+            "mae": 9.923482057132487e-09,
+            "mse": 2.0123495418371318e-16,
+            "rmse": 1.418573065385471e-08,
+            "r2": 0.9999999999999711
+          },
+          {
+            "horizon": 1,
+            "mechanism": "hci",
+            "mae": 6.036272208433044e-09,
+            "mse": 2.107065313449355e-16,
+            "rmse": 1.4515733923744107e-08,
+            "r2": 0.9999999999999764
+          },
+          {
+            "horizon": 1,
+            "mechanism": "tddb",
+            "mae": 4.638036557730175e-11,
+            "mse": 1.2103499022866854e-20,
+            "rmse": 1.100159034997525e-10,
+            "r2": 0.9999999999992962
+          }
+        ],
+        "composite": {
+          "mae": 5.956745743569391e-09,
+          "mse": 1.0000257652920451e-16,
+          "rmse": 1.0000128825630423e-08,
+          "r2": 0.9999999999999756
+        }
+      }
+    }
+  },
+  "test": {
+    "graphs": [
+      {
+        "graph_index": 307,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1262061.7179620992,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 259,
+        "age_clipped": false,
+        "initial_age_estimate_s": 378386.49454142764,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 293,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1730911.6967636289,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 126,
+        "age_clipped": false,
+        "initial_age_estimate_s": 522022.267655566,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 144,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1572769.9563426452,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 107,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1676547.2927743276,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 257,
+        "age_clipped": false,
+        "initial_age_estimate_s": 840879.5599671479,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 13,
+        "age_clipped": false,
+        "initial_age_estimate_s": 82956.14920846114,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 385,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1604864.1706218745,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 109,
+        "age_clipped": false,
+        "initial_age_estimate_s": 200228.73709202974,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 437,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1129766.4940769826,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 83,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1375906.9527151324,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 26,
+        "age_clipped": false,
+        "initial_age_estimate_s": 410841.53584850975,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 63,
+        "age_clipped": false,
+        "initial_age_estimate_s": 175626.5325317296,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 95,
+        "age_clipped": false,
+        "initial_age_estimate_s": 879507.416889903,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 113,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1677314.831321471,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 23,
+        "age_clipped": false,
+        "initial_age_estimate_s": 124238.48672716394,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 3,
+        "age_clipped": false,
+        "initial_age_estimate_s": 96944.33142773839,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 75,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1267523.7296552921,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 151,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1161319.0897185279,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 82,
+        "age_clipped": false,
+        "initial_age_estimate_s": 772759.3774357501,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 200,
+        "age_clipped": false,
+        "initial_age_estimate_s": 4828.823927234402,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 359,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1583677.3773101955,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 337,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1143696.20389864,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 73,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1763465.4917419297,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 489,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1451131.222659756,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 498,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1566756.479445368,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 409,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1577282.9564253865,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 305,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1572361.3069847696,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 68,
+        "age_clipped": false,
+        "initial_age_estimate_s": 904882.6032770645,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 322,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1024587.7279863935,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 50,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1333198.3414421438,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 208,
+        "age_clipped": false,
+        "initial_age_estimate_s": 639835.2113525564,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 369,
+        "age_clipped": false,
+        "initial_age_estimate_s": 882797.8406755152,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 193,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1203309.7685947765,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 88,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1400538.8582199214,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 487,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1316358.0260989713,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 237,
+        "age_clipped": false,
+        "initial_age_estimate_s": 690625.1399082454,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 314,
+        "age_clipped": false,
+        "initial_age_estimate_s": 498036.1698467221,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 92,
+        "age_clipped": false,
+        "initial_age_estimate_s": 89431.2153795322,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 87,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1678588.1020507908,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 220,
+        "age_clipped": false,
+        "initial_age_estimate_s": 178459.83703648575,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 319,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1770188.07850278,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 366,
+        "age_clipped": false,
+        "initial_age_estimate_s": 820525.4172325794,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 348,
+        "age_clipped": false,
+        "initial_age_estimate_s": 795998.2492071769,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 165,
+        "age_clipped": false,
+        "initial_age_estimate_s": 454433.1472894951,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 32,
+        "age_clipped": false,
+        "initial_age_estimate_s": 308881.2255291012,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 282,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1360918.6085930571,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 449,
+        "age_clipped": false,
+        "initial_age_estimate_s": 42104.994522916204,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 396,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1582704.7197498295,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 112,
+        "age_clipped": false,
+        "initial_age_estimate_s": 479648.52007102076,
+        "temperature_boundary_count": 0
+      },
+      {
+        "graph_index": 377,
+        "age_clipped": false,
+        "initial_age_estimate_s": 1255268.277276751,
+        "temperature_boundary_count": 0
+      }
+    ],
+    "clipped_age_graphs": 0,
+    "cutoff_reconstruction": {
+      "physics_input_persistence": {
+        "aggregate": {
+          "mae": 4.454139939497327e-09,
+          "mse": 1.0291505993896839e-16,
+          "rmse": 1.014470600554636e-08,
+          "r2": 0.9999999999999881
+        },
+        "per_mechanism": {
+          "nbti": {
+            "mae": 7.829944601932031e-09,
+            "mse": 1.394083519146494e-16,
+            "rmse": 1.180713140075308e-08,
+            "r2": 0.9999999999999808
+          },
+          "hci": {
+            "mae": 5.499623343684936e-09,
+            "mse": 1.6933031234414024e-16,
+            "rmse": 1.3012698119304091e-08,
+            "r2": 0.9999999999999823
+          },
+          "tddb": {
+            "mae": 3.2851872875015423e-11,
+            "mse": 6.515558115527256e-21,
+            "rmse": 8.071900715152074e-11,
+            "r2": 0.9999999999997026
+          }
+        },
+        "per_horizon": [
+          {
+            "horizon": 1,
+            "mae": 4.454139939497327e-09,
+            "mse": 1.0291505993896839e-16,
+            "rmse": 1.014470600554636e-08,
+            "r2": 0.9999999999999881
+          }
+        ],
+        "per_horizon_mechanism": [
+          {
+            "horizon": 1,
+            "mechanism": "nbti",
+            "mae": 7.829944601932031e-09,
+            "mse": 1.394083519146494e-16,
+            "rmse": 1.180713140075308e-08,
+            "r2": 0.9999999999999808
+          },
+          {
+            "horizon": 1,
+            "mechanism": "hci",
+            "mae": 5.499623343684936e-09,
+            "mse": 1.6933031234414024e-16,
+            "rmse": 1.3012698119304091e-08,
+            "r2": 0.9999999999999823
+          },
+          {
+            "horizon": 1,
+            "mechanism": "tddb",
+            "mae": 3.2851872875015423e-11,
+            "mse": 6.515558115527256e-21,
+            "rmse": 8.071900715152074e-11,
+            "r2": 0.9999999999997026
+          }
+        ],
+        "composite": {
+          "mae": 4.910507032629959e-09,
+          "mse": 7.236684064314445e-17,
+          "rmse": 8.506870202556545e-09,
+          "r2": 0.9999999999999833
+        }
+      },
+      "physics_metadata_persistence": {
+        "aggregate": {
+          "mae": 3.557092223048116e-09,
+          "mse": 4.844871047171007e-17,
+          "rmse": 6.960510791005935e-09,
+          "r2": 0.9999999999999944
+        },
+        "per_mechanism": {
+          "nbti": {
+            "mae": 8.109201462217918e-09,
+            "mse": 1.1025746841188014e-16,
+            "rmse": 1.050035563263836e-08,
+            "r2": 0.9999999999999848
+          },
+          "hci": {
+            "mae": 2.5582548640870585e-09,
+            "mse": 3.5088538243158186e-17,
+            "rmse": 5.923557904094311e-09,
+            "r2": 0.9999999999999963
+          },
+          "tddb": {
+            "mae": 3.820342839371542e-12,
+            "mse": 1.2476009188306168e-22,
+            "rmse": 1.1169605717439701e-11,
+            "r2": 0.9999999999999943
+          }
+        },
+        "per_horizon": [
+          {
+            "horizon": 1,
+            "mae": 3.557092223048116e-09,
+            "mse": 4.844871047171007e-17,
+            "rmse": 6.960510791005935e-09,
+            "r2": 0.9999999999999944
+          }
+        ],
+        "per_horizon_mechanism": [
+          {
+            "horizon": 1,
+            "mechanism": "nbti",
+            "mae": 8.109201462217918e-09,
+            "mse": 1.1025746841188014e-16,
+            "rmse": 1.050035563263836e-08,
+            "r2": 0.9999999999999848
+          },
+          {
+            "horizon": 1,
+            "mechanism": "hci",
+            "mae": 2.5582548640870585e-09,
+            "mse": 3.5088538243158186e-17,
+            "rmse": 5.923557904094311e-09,
+            "r2": 0.9999999999999963
+          },
+          {
+            "horizon": 1,
+            "mechanism": "tddb",
+            "mae": 3.820342839371542e-12,
+            "mse": 1.2476009188306168e-22,
+            "rmse": 1.1169605717439701e-11,
+            "r2": 0.9999999999999943
+          }
+        ],
+        "composite": {
+          "mae": 4.132321587720178e-09,
+          "mse": 3.3559492356366014e-17,
+          "rmse": 5.793055528507043e-09,
+          "r2": 0.9999999999999922
+        }
+      },
+      "physics_latest_conditions": {
+        "aggregate": {
+          "mae": 4.454139939497327e-09,
+          "mse": 1.0291505993896839e-16,
+          "rmse": 1.014470600554636e-08,
+          "r2": 0.9999999999999881
+        },
+        "per_mechanism": {
+          "nbti": {
+            "mae": 7.829944601932031e-09,
+            "mse": 1.394083519146494e-16,
+            "rmse": 1.180713140075308e-08,
+            "r2": 0.9999999999999808
+          },
+          "hci": {
+            "mae": 5.499623343684936e-09,
+            "mse": 1.6933031234414024e-16,
+            "rmse": 1.3012698119304091e-08,
+            "r2": 0.9999999999999823
+          },
+          "tddb": {
+            "mae": 3.2851872875015423e-11,
+            "mse": 6.515558115527256e-21,
+            "rmse": 8.071900715152074e-11,
+            "r2": 0.9999999999997026
+          }
+        },
+        "per_horizon": [
+          {
+            "horizon": 1,
+            "mae": 4.454139939497327e-09,
+            "mse": 1.0291505993896839e-16,
+            "rmse": 1.014470600554636e-08,
+            "r2": 0.9999999999999881
+          }
+        ],
+        "per_horizon_mechanism": [
+          {
+            "horizon": 1,
+            "mechanism": "nbti",
+            "mae": 7.829944601932031e-09,
+            "mse": 1.394083519146494e-16,
+            "rmse": 1.180713140075308e-08,
+            "r2": 0.9999999999999808
+          },
+          {
+            "horizon": 1,
+            "mechanism": "hci",
+            "mae": 5.499623343684936e-09,
+            "mse": 1.6933031234414024e-16,
+            "rmse": 1.3012698119304091e-08,
+            "r2": 0.9999999999999823
+          },
+          {
+            "horizon": 1,
+            "mechanism": "tddb",
+            "mae": 3.2851872875015423e-11,
+            "mse": 6.515558115527256e-21,
+            "rmse": 8.071900715152074e-11,
+            "r2": 0.9999999999997026
+          }
+        ],
+        "composite": {
+          "mae": 4.910507032629959e-09,
+          "mse": 7.236684064314445e-17,
+          "rmse": 8.506870202556545e-09,
+          "r2": 0.9999999999999833
+        }
+      }
+    }
+  }
+}

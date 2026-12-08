@@ -1,0 +1,11 @@
+% Generated from outputs/final_research/final_metrics.json; do not edit values.
+\section{Mechanism-based backend evaluation}
+These experiments use uncalibrated physics-informed synthetic trajectories, not measured silicon.
+\begin{tabular}{lrrr} Model & Composite MAE & RMSE & $R^2$ \\ \hline
+static & 0.028324 & 0.039352 & 0.621545 \\
+temporal & 0.004720 & 0.006274 & 0.990378 \\
+scaled temporal & 0.003792 & 0.005188 & 0.993422 \\
+scaled temporal node only & 0.006298 & 0.008362 & 0.982905 \\
+\end{tabular}
+Three training seeds and one fixed held-out trajectory split are used. The temporal mapping score combines a learned background forecast with simulated candidate damage; it is not a learned counterfactual mapping forecast. All selected mappings and policies are scored using stateful mechanism physics. Six control scenarios and short PPO budgets limit optimization conclusions.
+The complete per-mechanism metrics, physical units, limitations, uncertainty definitions, commands and artifact paths are in \texttt{outputs/final\_research/final\_summary.md}.

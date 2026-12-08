@@ -1,0 +1,308 @@
+[
+  {
+    "name": "00_component_topology",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/dataset_audit/graph_edges.csv",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/configs/effective.yaml"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/00_component_topology.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/00_component_topology.pdf"
+  },
+  {
+    "name": "01_mechanism_distributions",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/dataset_audit/numerical_data.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/01_mechanism_distributions.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/01_mechanism_distributions.pdf"
+  },
+  {
+    "name": "02_physical_distributions",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/dataset_audit/numerical_data.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/02_physical_distributions.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/02_physical_distributions.pdf"
+  },
+  {
+    "name": "03_feature_target_correlations",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/dataset_audit/correlations.csv"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/03_feature_target_correlations.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/03_feature_target_correlations.pdf"
+  },
+  {
+    "name": "04_feature_target_relationships",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/dataset_audit/numerical_data.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/04_feature_target_relationships.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/04_feature_target_relationships.pdf"
+  },
+  {
+    "name": "05_dataset_trajectories",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/dataset_audit/numerical_data.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/05_dataset_trajectories.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/05_dataset_trajectories.pdf"
+  },
+  {
+    "name": "06_model_comparison",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/heldout_results.json",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/selection_locked.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/06_model_comparison.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/06_model_comparison.pdf"
+  },
+  {
+    "name": "07_training_curves",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/heldout_results.json",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/selection_locked.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/07_training_curves.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/07_training_curves.pdf"
+  },
+  {
+    "name": "08_scatter_static",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/static_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/08_scatter_static.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/08_scatter_static.pdf"
+  },
+  {
+    "name": "09_residuals_static",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/static_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/09_residuals_static.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/09_residuals_static.pdf"
+  },
+  {
+    "name": "08_scatter_temporal",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/temporal_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/08_scatter_temporal.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/08_scatter_temporal.pdf"
+  },
+  {
+    "name": "09_residuals_temporal",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/temporal_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/09_residuals_temporal.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/09_residuals_temporal.pdf"
+  },
+  {
+    "name": "08_scatter_scaled_temporal",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/scaled_temporal_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/08_scatter_scaled_temporal.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/08_scatter_scaled_temporal.pdf"
+  },
+  {
+    "name": "09_residuals_scaled_temporal",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/scaled_temporal_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/09_residuals_scaled_temporal.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/09_residuals_scaled_temporal.pdf"
+  },
+  {
+    "name": "08_scatter_scaled_temporal_node_only",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/scaled_temporal_node_only_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/08_scatter_scaled_temporal_node_only.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/08_scatter_scaled_temporal_node_only.pdf"
+  },
+  {
+    "name": "09_residuals_scaled_temporal_node_only",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/scaled_temporal_node_only_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/09_residuals_scaled_temporal_node_only.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/09_residuals_scaled_temporal_node_only.pdf"
+  },
+  {
+    "name": "10_horizon_errors",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/heldout_results.json",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/selection_locked.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/10_horizon_errors.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/10_horizon_errors.pdf"
+  },
+  {
+    "name": "11_trajectory_nbti",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/static_seed_42.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/temporal_seed_42.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/scaled_temporal_seed_42.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/scaled_temporal_node_only_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/11_trajectory_nbti.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/11_trajectory_nbti.pdf"
+  },
+  {
+    "name": "11_trajectory_hci",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/static_seed_42.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/temporal_seed_42.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/scaled_temporal_seed_42.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/scaled_temporal_node_only_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/11_trajectory_hci.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/11_trajectory_hci.pdf"
+  },
+  {
+    "name": "11_trajectory_tddb",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/static_seed_42.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/temporal_seed_42.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/scaled_temporal_seed_42.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/scaled_temporal_node_only_seed_42.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/11_trajectory_tddb.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/11_trajectory_tddb.pdf"
+  },
+  {
+    "name": "12_multiseed_distribution",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/heldout_results.json",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/selection_locked.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/12_multiseed_distribution.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/12_multiseed_distribution.pdf"
+  },
+  {
+    "name": "13_inference_latency",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/heldout_results.json",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/selection_locked.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/13_inference_latency.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/13_inference_latency.pdf"
+  },
+  {
+    "name": "25_history_ablation",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/ablation/history_sensitivity.json",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/prediction/heldout_results.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/25_history_ablation.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/25_history_ablation.pdf"
+  },
+  {
+    "name": "14_nsga2_front_and_convergence",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/physics_scored_results.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/14_nsga2_front_and_convergence.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/14_nsga2_front_and_convergence.pdf"
+  },
+  {
+    "name": "15_mapping_strategy_comparison",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/tables/mapping_physics.csv"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/15_mapping_strategy_comparison.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/15_mapping_strategy_comparison.pdf"
+  },
+  {
+    "name": "16_initial_final_nsga2_pe_heatmaps",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_conventional_all_to_one_h10.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_round_robin_h10.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_static_aging_nsga2_h10.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_temporal_risk_nsga2_h10.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_direct_physics_nsga2_h10.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/render_parameters.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/16_initial_final_nsga2_pe_heatmaps.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/16_initial_final_nsga2_pe_heatmaps.pdf"
+  },
+  {
+    "name": "17_mapping_temperature_heatmaps",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_conventional_all_to_one_h10.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_round_robin_h10.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_static_aging_nsga2_h10.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_temporal_risk_nsga2_h10.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_direct_physics_nsga2_h10.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/17_mapping_temperature_heatmaps.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/17_mapping_temperature_heatmaps.pdf"
+  },
+  {
+    "name": "18_long_term_mapping_damage",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_conventional_all_to_one_h50.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_round_robin_h50.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_static_aging_nsga2_h50.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_temporal_risk_nsga2_h50.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_direct_physics_nsga2_h50.npz",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_random_search_physics_h50.npz"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/18_long_term_mapping_damage.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/18_long_term_mapping_damage.pdf"
+  },
+  {
+    "name": "19_peak_increment_reduction",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/physics_scored_results.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/19_peak_increment_reduction.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/19_peak_increment_reduction.pdf"
+  },
+  {
+    "name": "20_ppo_learning_curves",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/reinforcement_learning/policy_results.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/20_ppo_learning_curves.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/20_ppo_learning_curves.pdf"
+  },
+  {
+    "name": "21_policy_ablation_comparison",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/tables/policy_physics.csv"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/21_policy_ablation_comparison.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/21_policy_ablation_comparison.pdf"
+  },
+  {
+    "name": "22_ppo_initial_final_pe_heatmaps",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/reinforcement_learning/policy_results.json",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/reinforcement_learning/baselines.json",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/render_parameters.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/22_ppo_initial_final_pe_heatmaps.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/22_ppo_initial_final_pe_heatmaps.pdf"
+  },
+  {
+    "name": "23_policy_cumulative_damage",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/reinforcement_learning/policy_results.json",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/reinforcement_learning/baselines.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/23_policy_cumulative_damage.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/23_policy_cumulative_damage.pdf"
+  },
+  {
+    "name": "24_long_horizon_policy_damage",
+    "sources": [
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/reinforcement_learning/policy_results.json",
+      "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/reinforcement_learning/long_horizon_baselines.json"
+    ],
+    "png": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/24_long_horizon_policy_damage.png",
+    "pdf": "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/figures/mechanism/24_long_horizon_policy_damage.pdf"
+  }
+]

@@ -1,0 +1,52 @@
+accelerator:
+  physics: mechanism
+runtime:
+  device: cuda:0
+dataset:
+  root: outputs/final_research_extended/dataset_audit/cache
+  size: 2048
+  seed: 42
+split_seed: 42
+training_seeds:
+- 42
+- 123
+- 2026
+model:
+  hidden_dim: 64
+  temporal_hidden_dim: 64
+  gnn_layers: 3
+  gat_heads: 4
+  transformer_layers: 1
+  transformer_heads: 4
+  dropout: 0.05
+  prediction_horizon: 10
+training:
+  epochs: 80
+  batch_size: 16
+  learning_rate: 0.001
+  weight_decay: 1.0e-05
+  patience: 16
+learning_rates:
+- 0.001
+- 0.003
+nsga2:
+  pop_size: 16
+  n_gen: 10
+  seed: 42
+  balance_weight: 0.3
+ppo:
+  n_iterations: 300
+  n_steps: 64
+  batch_size: 32
+  n_epochs: 4
+  total_timesteps: 19200
+  eval_interval: 10
+  eval_episodes: 3
+  hidden_dim: 64
+  resume: false
+  device: cuda:0
+  seed: 42
+environment:
+  max_episode_steps: 10
+  step_time_s: 3600.0
+  mechanism_reward_scale: 1000.0

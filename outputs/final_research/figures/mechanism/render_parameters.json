@@ -1,0 +1,15 @@
+{
+  "common_aging_heatmap_bounds": [
+    2.2894953872309998e-05,
+    0.18165334569333247
+  ],
+  "sources": [
+    "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_conventional_all_to_one_h10.npz",
+    "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_direct_physics_nsga2_h10.npz",
+    "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_random_search_physics_h10.npz",
+    "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_round_robin_h10.npz",
+    "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_static_aging_nsga2_h10.npz",
+    "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/nsga2/scenario_0_temporal_risk_nsga2_h10.npz",
+    "/home/satyam_singh/adaptive-aging-aware-DNN/outputs/final_research/reinforcement_learning/policy_results.json"
+  ]
+}

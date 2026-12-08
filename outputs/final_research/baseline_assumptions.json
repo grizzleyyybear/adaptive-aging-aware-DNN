@@ -1,0 +1,74 @@
+{
+  "static": {
+    "class": "learned snapshot control",
+    "inputs": [
+      "x",
+      "edge_index",
+      "edge_attr"
+    ],
+    "target_access": "training only"
+  },
+  "temporal": {
+    "class": "learned history model",
+    "inputs": [
+      "x_history",
+      "edge_index",
+      "edge_attr"
+    ],
+    "target_access": "training only"
+  },
+  "training_mean": {
+    "class": "training-label baseline",
+    "inputs": [
+      "training y_mechanism_trajectory"
+    ],
+    "assumption": "One mean per horizon/mechanism; no validation or test labels"
+  },
+  "zero_tddb": {
+    "class": "constant TDDB-only baseline",
+    "inputs": [
+      "shape"
+    ],
+    "assumption": "Zero failure probability; NBTI/HCI not predicted"
+  },
+  "oracle_persistence": {
+    "class": "oracle",
+    "inputs": [
+      "true cutoff y_mechanisms"
+    ],
+    "assumption": "True current health persists; extra information unavailable to neural models"
+  },
+  "physics_input_persistence": {
+    "class": "simulator-informed, model-visible observations only",
+    "inputs": [
+      "x_history",
+      "documented simulator configuration/equations and preconditioning convention"
+    ],
+    "assumption": "Invert age/temperature features, replay teacher prehistory/history, hold reconstructed cutoff. Clipped age uses a lower bound; no exact-state claim."
+  },
+  "physics_metadata_persistence": {
+    "class": "simulator-informed with additional metadata",
+    "inputs": [
+      "x_history",
+      "stress_time",
+      "temperature_history_k",
+      "simulator configuration/equations"
+    ],
+    "assumption": "Exact age and stored temperatures are additional observations absent from the neural input interface"
+  },
+  "physics_latest_conditions": {
+    "class": "simulator-informed, model-visible observations only",
+    "inputs": [
+      "x_history",
+      "documented simulator configuration/equations and preconditioning convention"
+    ],
+    "assumption": "Reconstruct cutoff then advance under constant latest observed conditions; no future workload or mapping access"
+  },
+  "projection": {
+    "class": "physics-inspired post-processing",
+    "inputs": [
+      "raw neural forecasts"
+    ],
+    "assumption": "Cumulative maximum over future hours only; does not anchor to true cutoff or prove better forecasting"
+  }
+}

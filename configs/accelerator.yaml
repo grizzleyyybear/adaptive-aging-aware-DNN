@@ -1,4 +1,9 @@
 accelerator:
+  # Aging physics: 'legacy' = released label model (all published numbers and checkpoints);
+  # 'mechanism' = stateful NBTI/HCI/TDDB with voltage/temperature acceleration and the
+  # compact thermal model below (temporal pipeline, scripts/compare_static_temporal.py).
+  physics: legacy
+
   # Canonical topology used across the graph builder, simulator, and pipeline.
   pe_array: [4, 4]
   pe_array_rows: 4
@@ -26,6 +31,14 @@ accelerator:
   clock_ghz: 1.0
   voltage_v: 0.8
   supply_voltage: 0.8
+  temperature_k: 373.0  # fallback when a simulator result carries no temperatures
+
+  # Compact thermal model (always computed; drives aging only when physics: mechanism).
+  # These are modeling assumptions until calibrated.
+  ambient_temperature_k: 318.15
+  thermal_package_rth_k_per_w: 1.5
+  thermal_local_rth_k_per_w: 60.0
+  max_temperature_k: 398.15
 
   # Energy model aliases kept for backward compatibility.
   mac_energy_pj: 0.25

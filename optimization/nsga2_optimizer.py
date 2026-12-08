@@ -18,6 +18,7 @@ from pymoo.operators.repair.rounding import RoundingRepair
 from pymoo.operators.sampling.rnd import IntegerRandomSampling
 from pymoo.optimize import minimize
 from pymoo.termination import get_termination
+from pymoo.indicators.hv import HV
 
 from features.feature_builder import FeatureBuilder
 from graph.accelerator_graph import AcceleratorGraph
@@ -84,7 +85,7 @@ class _EvalCache:
 # ---------------------------------------------------------------------------
 
 def _dominated_hypervolume(F: np.ndarray, ref: np.ndarray) -> float:
-    """Approximate hypervolume for ≤3 objectives via exact decomposition."""
+    """Exact dominated hypervolume, invariant to point ordering."""
     if F.ndim != 2 or F.shape[0] == 0:
         return 0.0
     # Filter points dominated by reference
@@ -92,22 +93,7 @@ def _dominated_hypervolume(F: np.ndarray, ref: np.ndarray) -> float:
     F = F[valid]
     if len(F) == 0:
         return 0.0
-    # Simple product-of-gaps approximation (exact for 1-obj, fast for 2-3)
-    n_obj = F.shape[1]
-    if n_obj == 1:
-        return float(ref[0] - np.min(F[:, 0]))
-    # Sort by first objective and sweep
-    order = np.argsort(F[:, 0])
-    F = F[order]
-    hv = 0.0
-    prev_bound = ref.copy()
-    for i in range(len(F)):
-        contribution = 1.0
-        for d in range(n_obj):
-            contribution *= max(prev_bound[d] - F[i, d], 0.0)
-        hv += contribution
-        prev_bound = np.minimum(prev_bound, F[i])
-    return float(hv)
+    return float(HV(ref_point=np.asarray(ref, dtype=float))(F))
 
 
 class ConvergenceCallback(Callback):
@@ -156,6 +142,9 @@ class MappingProblem(Problem):
         device,
         cache: _EvalCache | None = None,
         balance_weight: float = 0.0,
+        aging_generator: Any = None,
+        mapping_evaluator: Any = None,
+        strict_evaluation: bool = False,
     ):
         super().__init__(
             n_var=max(len(layers), 1),
@@ -176,6 +165,9 @@ class MappingProblem(Problem):
         self.device = device
         self._cache = cache or _EvalCache()
         self._balance_weight = float(balance_weight)
+        self.aging_generator = aging_generator
+        self.mapping_evaluator = mapping_evaluator
+        self.strict_evaluation = strict_evaluation
 
     def _evaluate(self, X, out, *args, **kwargs):
         X = np.atleast_2d(np.asarray(X))
@@ -191,7 +183,7 @@ class MappingProblem(Problem):
                 continue
 
             try:
-                metrics = simulate_mapping(
+                metrics = self.mapping_evaluator(mapping) if self.mapping_evaluator is not None else simulate_mapping(
                     simulator=self.simulator,
                     feature_builder=self.feature_builder,
                     graph=self.acc_graph,
@@ -200,6 +192,7 @@ class MappingProblem(Problem):
                     workload_name=self.workload_name,
                     stress_time_s=self.stress_time_s,
                     predictor=self.aging_predictor,
+                    aging_generator=self.aging_generator,
                     device=self.device,
                 )
                 peak = metrics["peak_aging"]
@@ -211,6 +204,9 @@ class MappingProblem(Problem):
                     dtype=np.float64,
                 )
             except Exception:
+                if self.strict_evaluation:
+                    raise
+                log.exception("Mapping evaluation failed; assigning penalty")
                 obj = np.array([1.0, 1e9, 1e9], dtype=np.float64)
 
             objectives[idx] = obj
@@ -237,8 +233,13 @@ class NSGA2Optimizer:
         simulator: TimeloopRunner,
         aging_predictor: Any,
         config: DictConfig,
+        aging_generator: Any = None,
+        mapping_evaluator: Any = None,
     ):
+        """aging_generator: used as the aging objective when aging_predictor is None (physics-model search)."""
         self.accel_cfg = accelerator_config
+        self.aging_generator = aging_generator
+        self.mapping_evaluator = mapping_evaluator
         self.sim = simulator
         self.predictor = aging_predictor
         self.config = config
@@ -309,6 +310,8 @@ class NSGA2Optimizer:
 
         num_layers = len(layers)
         n_gen = int(n_gen if n_gen is not None else self.default_generations)
+        # Mapping alone is only a valid key within one workload/state/forecast.
+        self._cache = _EvalCache()
 
         problem = MappingProblem(
             simulator=self.sim,
@@ -322,6 +325,9 @@ class NSGA2Optimizer:
             device=self.device,
             cache=self._cache,
             balance_weight=self.balance_weight,
+            aging_generator=self.aging_generator,
+            mapping_evaluator=self.mapping_evaluator,
+            strict_evaluation=bool(cfg_get(self.config, "strict_evaluation", False)),
         )
 
         convergence_cb = ConvergenceCallback(
@@ -348,6 +354,7 @@ class NSGA2Optimizer:
         )
 
         self.hv_history = list(convergence_cb.hv_history)
+        self.n_evaluations = int(result.algorithm.evaluator.n_eval)
         cache_stats = self._cache
         log.info(
             "NSGA-II finished (%d evals, cache hits=%d misses=%d)",

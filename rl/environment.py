@@ -21,7 +21,7 @@ def _cfg_section(container: Any, key: str) -> Any:
 class AgingControlEnv(gym.Env):
     metadata = {"render_modes": ["human", "rgb_array"]}
 
-    def __init__(self, *args):
+    def __init__(self, *args, forecast_model=None):
         super().__init__()
 
         if len(args) == 3:
@@ -50,14 +50,13 @@ class AgingControlEnv(gym.Env):
             self.acc.build()
 
         self.wr = workload_runner if workload_runner is not None else WorkloadRunner(cfg_get(cfg, "workloads", None))
-        try:
-            self.ag = aging_gen if aging_gen is not None else AgingLabelGenerator(cfg=cfg)
-        except Exception:
-            self.ag = aging_gen
+        self.ag = aging_gen if aging_gen is not None else AgingLabelGenerator(cfg=cfg)
         self.fb = feature_builder if feature_builder is not None else FeatureBuilder(accel_cfg)
 
         self.enc = encoder
         self.tp = trajectory_pred
+        self.forecast_model = forecast_model
+        self.feature_history = []
         model_for_device = self.enc if self.enc is not None else self.tp
         self.device = get_model_device(model_for_device)
         self.planner.attach_runtime(
@@ -84,8 +83,13 @@ class AgingControlEnv(gym.Env):
         self.reward_w_peak = float(cfg_get(reward_cfg, "w_peak", 1.0))
         self.reward_w_variance = float(cfg_get(reward_cfg, "w_variance", 0.5))
         self.reward_w_latency = float(cfg_get(reward_cfg, "w_latency", 0.1))
+        self.reward_w_energy = float(cfg_get(reward_cfg, "w_energy", 0.2))
+        self.latency_threshold = float(cfg_get(reward_cfg, "latency_threshold", 1.1))
+        self.energy_threshold = float(cfg_get(reward_cfg, "energy_threshold", 1.1))
         self.reward_w_lifetime = float(cfg_get(reward_cfg, "w_lifetime", 0.3))
         self.failure_threshold = float(cfg_get(planning_cfg, "failure_threshold", cfg_get(cfg, "failure_threshold", 0.8)))
+        self.reward_mode = str(cfg_get(env_cfg, "reward_mode", "released"))
+        self.mechanism_reward_scale = float(cfg_get(env_cfg, "mechanism_reward_scale", 1000.0))
 
         self.num_macs = max(int(getattr(self.sim, "num_mac_clusters", cfg_get(accel_cfg, "mac_clusters", 1))), 1)
         self.N = int(self.acc.get_num_nodes())
@@ -104,6 +108,10 @@ class AgingControlEnv(gym.Env):
         self.current_stress_time_s = self.reference_stress_time_s
         self._mapping_int = np.zeros(self.L, dtype=np.int32)
         self.current_mapping = np.zeros(self.L, dtype=np.float32)
+        # mechanism physics carries raw NBTI/HCI/TDDB state across steps; legacy physics
+        # (released results) takes the running max of the closed-form score.
+        self._stateful_aging = getattr(self.ag, "physics", "legacy") == "mechanism"
+        self.mechanism_state = self.ag.initialize_state(self.N)
         self.aging_vector = np.zeros(self.N, dtype=np.float32)
         self.predicted_trajectory = np.zeros((self.N, self.k_horizon), dtype=np.float32)
 
@@ -179,15 +187,40 @@ class AgingControlEnv(gym.Env):
             device=self.device,
         )
 
-        aging_scores = np.asarray(metrics["aging_scores"], dtype=np.float32)
-        if monotonic:
-            aging_scores = np.maximum(self.aging_vector, aging_scores)
-        self.aging_vector = aging_scores
+        if self._stateful_aging:
+            if monotonic:
+                self.mechanism_state = self.ag.step_state(
+                    self.mechanism_state,
+                    metrics["activity"],
+                    self.time_step_s,
+                )
+            mechanisms = self.ag.state_to_mechanisms(self.mechanism_state)
+            self.aging_vector = self.ag.combine_mechanisms(mechanisms).astype(np.float32)
+        else:
+            aging_scores = np.asarray(metrics["aging_scores"], dtype=np.float32)
+            if monotonic:
+                aging_scores = np.maximum(self.aging_vector, aging_scores)
+            self.aging_vector = aging_scores
 
         trajectory = metrics["trajectory_scores"]
+        if self.forecast_model is not None:
+            if not self._stateful_aging:
+                raise ValueError("History forecasts require mechanism physics")
+            from utils.temporal_runtime import forecast_history
+            frame = metrics["node_features"].detach().cpu()
+            if monotonic or not self.feature_history:
+                self.feature_history.append(frame)
+            self.feature_history = self.feature_history[-4:]
+            if len(self.feature_history) != 4:
+                raise ValueError("A learned forecast requires four observed history frames")
+            trajectory = forecast_history(self.forecast_model, self.acc, self.feature_history)
         if trajectory is None:
-            increments = np.linspace(0.01, 0.05, self.k_horizon, dtype=np.float32)
-            trajectory = np.clip(self.aging_vector[:, None] + increments[None, :], 0.0, 1.0)
+            if self._stateful_aging and self.reward_mode == "incremental_health":
+                # No-forecast ablation: current monitored state held constant.
+                trajectory = np.repeat(self.aging_vector[:, None], self.k_horizon, axis=1)
+            else:
+                increments = np.linspace(0.01, 0.05, self.k_horizon, dtype=np.float32)
+                trajectory = np.clip(self.aging_vector[:, None] + increments[None, :], 0.0, 1.0)
         else:
             trajectory = np.asarray(trajectory, dtype=np.float32)
             if trajectory.ndim != 2:
@@ -247,6 +280,7 @@ class AgingControlEnv(gym.Env):
         self.current_mapping = self._mapping_to_obs()
 
     def step(self, action: int):
+        self._previous_aging_vector = self.aging_vector.copy()
         prev_peak = float(np.max(self.aging_vector)) if len(self.aging_vector) else 0.0
         prev_var = float(np.var(self.aging_vector)) if len(self.aging_vector) else 0.0
         prev_lifetime = self.planner.estimate_lifetime_extension(self.aging_vector, self.predicted_trajectory)
@@ -275,6 +309,17 @@ class AgingControlEnv(gym.Env):
             + 0.2 * latency_improvement
         )
         reward = float(np.clip(reward, -2.0, 2.0))
+        if self.reward_mode == "incremental_health":
+            if not self._stateful_aging:
+                raise ValueError("incremental_health reward requires mechanism physics")
+            # Dense cumulative health cost; no future labels or fixed-age baseline.
+            # The scale is explicit and rewards are not clipped in research mode.
+            delta = self.aging_vector - self._previous_aging_vector
+            reward = -self.mechanism_reward_scale * (
+                float(np.mean(delta)) + max(curr_peak - prev_peak, 0.0)
+                + self.reward_w_variance * (curr_var - prev_var)
+            ) - self.reward_w_latency * max(latency_ratio - self.latency_threshold, 0.0)
+            reward -= self.reward_w_energy * max(energy_ratio - self.energy_threshold, 0.0)
 
         self.step_count += 1
         terminated = bool(curr_peak >= self.failure_threshold)
@@ -290,6 +335,8 @@ class AgingControlEnv(gym.Env):
             "mapping": self._mapping_int[: len(self._current_layers)].astype(int).tolist(),
             "prev_peak_aging": prev_peak,
             "prev_aging_variance": prev_var,
+            "mean_aging": float(np.mean(self.aging_vector)),
+            "peak_temperature_k": float(np.max(metrics["activity"]["temperature_k"])),
         }
         return self._get_obs(), reward, terminated, truncated, info
 
@@ -297,17 +344,22 @@ class AgingControlEnv(gym.Env):
         if seed is not None:
             self._rng = np.random.default_rng(seed)
             super().reset(seed=seed)
-        else:
-            self._rng = np.random.default_rng()
 
         options = options or {}
         self.step_count = 0
         self.current_stress_time_s = self.reference_stress_time_s
         self._mapping_int[:] = 0
         self.current_mapping = self._mapping_to_obs()
-        self.aging_vector = np.zeros(self.N, dtype=np.float32)
+        self.mechanism_state = self.ag.initialize_state(self.N)
+        if self._stateful_aging:
+            self.aging_vector = self.ag.combine_mechanisms(
+                self.ag.state_to_mechanisms(self.mechanism_state)
+            ).astype(np.float32)
+        else:
+            self.aging_vector = np.zeros(self.N, dtype=np.float32)
         self.predicted_trajectory = np.zeros((self.N, self.k_horizon), dtype=np.float32)
         self._current_metrics = None
+        self.feature_history = []
 
         if "fixed_workload" in options:
             workload_name = str(options["fixed_workload"])
@@ -318,7 +370,23 @@ class AgingControlEnv(gym.Env):
             workload_name = str(self._rng.choice(available))
 
         self._set_workload(workload_name)
+        if self._stateful_aging and "initial_state" in options:
+            state = np.asarray(options["initial_state"], dtype=np.float64)
+            # Use the physics validator before accepting externally supplied state.
+            self.ag.state_to_mechanisms(state)
+            if state.shape != (self.N, 3):
+                raise ValueError("initial_state must match the graph")
+            self.mechanism_state = state.copy()
+            self.current_stress_time_s = float(options.get("initial_age_s", self.reference_stress_time_s))
+        if "history" in options:
+            import torch
+            history = torch.as_tensor(options["history"], dtype=torch.float32)
+            if history.shape != (self.N, 4, 8):
+                raise ValueError("history must be [nodes, 4, 8]")
+            self.feature_history = [history[:, i].clone() for i in range(4)]
         initial_mapping = np.arange(len(self._current_layers), dtype=np.int32) % self.num_macs
+        if "initial_mapping" in options:
+            initial_mapping = normalize_mapping(options["initial_mapping"], len(self._current_layers), self.num_macs)
         self._mapping_int[:] = 0
         self._mapping_int[: len(initial_mapping)] = initial_mapping
         self.current_mapping = self._mapping_to_obs()
