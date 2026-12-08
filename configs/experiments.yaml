@@ -32,16 +32,21 @@ planning:
   tddb: 0.25
 
 aging:
-  voltage_ref_v: 0.8
-  temperature_ref_k: 373.0
-
+  # Used by both physics modes (accelerator.physics)
   nbti_A: 0.005
   nbti_n: 0.25
-  nbti_voltage_exp: 4.0
-  nbti_ea_ev: 0.15
-
   hci_B: 0.0001
   hci_m: 0.5
+
+  # physics: legacy (released) -- TDDB proxy F = 1 - exp(-exp(k*E - beta))
+  tddb_k: 2.5
+  tddb_beta: 10.0
+
+  # physics: mechanism only
+  voltage_ref_v: 0.8
+  temperature_ref_k: 373.0
+  nbti_voltage_exp: 4.0
+  nbti_ea_ev: 0.15
   hci_time_exp: 0.5
   hci_voltage_exp: 3.0
   hci_ea_ev: 0.10
@@ -82,7 +87,3 @@ experiments:
 
   - name: "lifetime_improvement"
     description: "Demonstrate time-to-failure extension vs baselines"
-
-hydra:
-  job:
-    chdir: false

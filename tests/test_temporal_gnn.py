@@ -275,7 +275,8 @@ def test_training_pipeline_routes_temporal_models_to_history(tmp_path):
         config, _HistoryOnlyRegressor(), dataset, checkpoint_dir=tmp_path
     ).train()
 
-    assert set(metrics) == {"loss", "mae", "rmse", "r2"}
+    # Core metrics plus the extended baselines (spearman, skill_vs_mean, ...).
+    assert {"loss", "mae", "rmse", "r2"} <= set(metrics)
     assert (tmp_path / "predictor_best.pt").exists()
 
 

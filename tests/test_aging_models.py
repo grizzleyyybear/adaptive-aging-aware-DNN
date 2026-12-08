@@ -1,5 +1,6 @@
 import pytest
 import numpy as np
+from omegaconf import OmegaConf
 
 from aging_models.nbti_model import NBTIModel
 from aging_models.hci_model import HCIModel
@@ -61,6 +62,34 @@ def test_aging_generator_trajectory():
         assert traj[i, 0] <= traj[i+1, 0]
         assert traj[i, 1] <= traj[i+1, 1]
 
+
+def test_aging_generator_technology_preset_and_recovery_metadata():
+    cfg = OmegaConf.create({
+        "seed": 7,
+        "aging": {
+            "technology_node": "14nm_finfet",
+            "label_model_version": "aging-v2",
+            "stochastic_variation": True,
+            "variation_sigma": 0.05,
+            "variation_seed": 7,
+            "recovery": {"enabled": True, "coefficient": 0.2},
+        },
+        "planning": {"nbti": 0.4, "hci": 0.4, "tddb": 0.2},
+    })
+    gen = AgingLabelGenerator(cfg=cfg)
+    activity = {
+        "switching_activity": np.array([0.2, 0.8], dtype=np.float32),
+        "mac_utilization": np.array([0.2, 0.8], dtype=np.float32),
+    }
+
+    score = gen.compute_aging_score(activity, stress_time_s=3600.0)
+    metadata = gen.metadata()
+
+    assert score.shape == (2,)
+    assert np.all((score >= 0.0) & (score <= 1.0))
+    assert metadata["technology_node"] == "14nm_finfet"
+    assert metadata["technology_node_nm"] == 14
+    assert metadata["recovery_enabled"] is True
 def test_aging_generator_mechanisms_and_composite():
     nbti = NBTIModel(A=5e-3, n=0.25)
     hci = HCIModel(B=1e-4, m=0.5)
@@ -412,3 +441,32 @@ def test_state_rejects_nonfinite_inputs():
     nonfinite_voltage["voltage"] = np.array([0.8, np.nan])
     with pytest.raises(ValueError, match="voltage must contain only finite values"):
         gen.step_state(gen.initialize_state(2), nonfinite_voltage, delta_t_s=1.0)
+
+
+def test_physics_switch_defaults_to_released_legacy_model():
+    planning = {"nbti": 0.40, "hci": 0.35, "tddb": 0.25}
+    activity = {
+        "switching_activity": np.array([0.2, 0.9], dtype=np.float32),
+        "mac_utilization": np.array([0.3, 0.7], dtype=np.float32),
+    }
+    legacy = AgingLabelGenerator(cfg=OmegaConf.create({"planning": planning}))
+    assert legacy.physics == "legacy"
+
+    # Released formulas (A*(a*t)^n, B*(a*u)^m*sqrt(t), F=1-exp(-exp(k*E-beta)) at V=0.8).
+    t, a, u = 7200.0, activity["switching_activity"], activity["mac_utilization"]
+    nbti = np.clip(0.005 * np.power(np.clip(a * t, 1e-12, None), 0.25) / 0.2, 0, 1)
+    hci = np.clip(1e-4 * np.power(a * u + 1e-12, 0.5) * np.sqrt(t) / 0.1, 0, 1)
+    tddb = 1.0 - np.exp(-np.exp(2.5 * a * 0.8 - 10.0))
+    expected = np.clip(0.40 * nbti + 0.35 * hci + 0.25 * tddb, 0, 1)
+    assert np.allclose(legacy.compute_aging_score(activity, t), expected, rtol=1e-6, atol=0)  # float32 inputs
+
+    mechanism = AgingLabelGenerator(cfg=OmegaConf.create({"accelerator": {"physics": "mechanism"}, "planning": planning}))
+    with pytest.raises(KeyError, match="voltage"):
+        mechanism.compute_aging_score(activity, t)
+    with pytest.raises(RuntimeError, match="mechanism"):
+        legacy.step_state(legacy.initialize_state(2), activity, 3600.0)
+    with pytest.raises(ValueError, match="legacy"):
+        AgingLabelGenerator(cfg=OmegaConf.create({
+            "accelerator": {"physics": "mechanism"},
+            "aging": {"stochastic_variation": True, "variation_sigma": 0.1},
+        }))

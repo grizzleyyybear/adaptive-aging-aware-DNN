@@ -127,7 +127,7 @@ def test_feature_builder_uses_simulated_temperature():
         "noc_traffic": result.noc_traffic,
         "temperature_k": result.temperature_k,
     }
-    features = FeatureBuilder(cfg).build_node_features(
+    features = FeatureBuilder({**cfg, "physics": "mechanism"}).build_node_features(
         activity,
         "ResNet-50",
         result.total_latency_cycles,
@@ -142,3 +142,21 @@ def test_feature_builder_uses_simulated_temperature():
     )
     assert features.shape == (n, 8)
     assert np.allclose(features[:, 4].numpy(), expected, atol=1e-6)
+
+
+def test_feature_builder_keeps_released_proxy_under_legacy_physics():
+    cfg = _cfg()
+    result = AnalyticalSimulator(cfg).run_workload(get_default_workload())
+    activity = {
+        "switching_activity": result.switching_activity,
+        "mac_utilization": result.mac_utilization,
+        "sram_access_rate": result.sram_access_rate,
+        "noc_traffic": result.noc_traffic,
+        "temperature_k": result.temperature_k,
+    }
+    features = FeatureBuilder(cfg).build_node_features(
+        activity, "ResNet-50", result.total_latency_cycles, result.total_energy_pj, 3600.0
+    )
+    energy_norm = min(result.total_energy_pj / 1e9, 1.0)
+    expected_mac = np.minimum(1.0, 0.25 + 0.6 * result.mac_utilization + 0.15 * energy_norm)
+    assert np.allclose(features[: cfg["mac_clusters"], 4].numpy(), expected_mac, atol=1e-6)

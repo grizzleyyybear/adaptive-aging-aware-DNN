@@ -20,11 +20,14 @@ from graph.graph_dataset import AgingDataset
 
 
 def load_config():
+    """Repository configs with mechanism physics, which the temporal dataset requires
+    (all temporal scripts load their config through this function)."""
     return OmegaConf.merge(
         OmegaConf.load(REPO_ROOT / "configs/experiments.yaml"),
         OmegaConf.load(REPO_ROOT / "configs/accelerator.yaml"),
         OmegaConf.load(REPO_ROOT / "configs/workloads.yaml"),
         OmegaConf.load(REPO_ROOT / "configs/training.yaml"),
+        {"accelerator": {"physics": "mechanism"}},
     )
 
 

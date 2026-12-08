@@ -1,0 +1,446 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{iftex}
+\ifXeTeX % e.g. Tectonic: IEEEtran's Times (ptm) has no Unicode encoding, so use its OpenType clone
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+
+% Every figure in paper/assets/ is generated from released artifacts:
+%   generate_figures.py              -> 01, 04 (from eval_results.json)
+%   scripts/measure_paper_figures.py -> fig_* (from checkpoints + simulator; no training)
+% Every number in the text is traceable to eval_results.json or paper/tables/measured.json.
+\graphicspath{{assets/}}
+
+\begin{document}
+
+\title{Component-Level Aging Prediction for DNN Accelerators: \\
+Accurate Surrogates, Saturated Objectives, and When Aging-Aware Mapping Pays Off}
+
+\author{
+\IEEEauthorblockN{Mrinal Sharma}
+\IEEEauthorblockA{Department of ECE / AI--ML\\
+B.Tech, 2025}
+\and
+\IEEEauthorblockN{Satyam Singh}
+\IEEEauthorblockA{Department of ECE / AI--ML\\
+B.Tech, 2025}
+}
+
+\maketitle
+
+% ============================================================
+\begin{abstract}
+DNN accelerators that run the same inference workloads for long periods age unevenly, because NBTI and HCI stress concentrate on the most heavily used compute and memory units. Runtime schedulers need per-component estimates of that stress, and ideally a forecast, to move work before damage accumulates. We model a 28-node accelerator (16 MAC clusters, 8 SRAM banks, 4 NoC routers) as a graph and train a Hybrid GNN--Transformer on labels produced by analytical NBTI/HCI/TDDB models driven by a roofline-style activity simulator. On 150 held-out synthetic snapshots the predictor reaches $R^2 = 0.996$ (95\% CI 0.9956--0.9966; MAE $0.0052$ versus $0.107$ for a mean predictor), a 10-step trajectory head reaches $R^2 = 0.945$ (MAE $0.036$ versus $0.104$ for a persistence forecast), and inference takes about 5\,ms per graph. We then ask whether this accuracy improves decisions. Inside NSGA-II the predictor reports 15--28\% lower peak aging than single-cluster placement. Scored by the physics model, however, every load-spreading mapping---round-robin, same-budget random search, surrogate-guided NSGA-II and NSGA-II on the physics model itself---achieves the same 21.6--21.7\%. Once load is spread, the peak sits on a NoC router whose stress the mapping does not change, and the surrogate's extra predicted gains are model error. Adding per-node process variation to the physics model is what makes aging-aware mapping worthwhile: NSGA-II on the physics model then beats round-robin by $8.1\pm5.9$\% ($\sigma = 0.1$) and $15.3\pm11.0$\% ($\sigma = 0.2$). At runtime, a PPO controller trained for 960 steps does not beat always-rotate, and neither does a greedy one-step oracle (1.572 versus 1.574), so the current environment leaves no headroom. We also report and fix a configuration mismatch that had fed the released optimizer out-of-distribution inputs. All data are simulated; the code, checkpoints and scripts reproduce every number.
+\end{abstract}
+
+\begin{IEEEkeywords}
+DNN accelerator, transistor aging, NBTI, HCI, graph neural network, transformer, multi-objective optimization, reinforcement learning, reliability
+\end{IEEEkeywords}
+
+% ============================================================
+\section{Introduction}
+\label{sec:introduction}
+
+Inference accelerators in data centres run repetitive workloads: the same MAC clusters execute the same layers and the same SRAM banks hold the same weights for months. Stress therefore concentrates in the same places, and transistor aging follows. Negative Bias Temperature Instability (NBTI) shifts threshold voltages under sustained gate bias, Hot Carrier Injection (HCI) degrades drive current in frequently switching devices, and Time-Dependent Dielectric Breakdown (TDDB) eventually destroys the gate oxide~\cite{hill2022cmos,kim2023reliability}.
+
+The learned aging models closest to this work target circuit timing. Bu et al.~\cite{bu2024multiview} predict path-level aging-aware delay with a multi-view graph model and report $R^2 = 0.981$ at $3.96\%$ MAPE; GNN4REL~\cite{alrahis2022gnn4rel} predicts path-delay degradation with graph neural networks; AaDaM~\cite{ebrahimipour2020aadam} models aging-aware cell delay with a feed-forward network. These models answer a signoff question for a netlist. A runtime scheduler instead decides which cluster runs which layer, so it needs estimates at the granularity of architectural components, and it benefits from knowing how those estimates will evolve.
+
+This paper studies that setting in simulation. Its contributions are:
+\begin{enumerate}
+    \item A component-level aging predictor (Hybrid GNN--Transformer) over an accelerator graph and a 10-step trajectory head, evaluated against naive baselines with bootstrap confidence intervals, per-node-type errors and inference latency.
+    \item A decision-level evaluation of the predictor as an NSGA-II surrogate. Every chosen mapping is re-scored by the physics model and compared with round-robin, same-budget random search and NSGA-II on the physics objective. It shows that node-level accuracy does not yield better mappings here, and why.
+    \item A physics-only study showing that per-node process variation is what makes aging-aware mapping beneficial in this setting, which sets the target for the next learned surrogate.
+    \item A PPO runtime controller compared with every fixed action and a greedy one-step oracle; the controller does not beat always-rotate, and the oracle shows the environment offers no headroom.
+    \item A released pipeline in which a script regenerates every reported number and figure from checked-in artifacts, together with a description of a data/runtime configuration mismatch we found and fixed.
+\end{enumerate}
+
+The data are synthetic and the aging models are not calibrated to a process. Section~\ref{sec:limitations} lists what this implies.
+
+% ============================================================
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Learned aging and reliability models.} Bu et al.~\cite{bu2024multiview} combine spatial--temporal attention with graph attention for path-level aging-aware timing prediction. GNN4REL~\cite{alrahis2022gnn4rel} uses graph neural networks with PNA aggregation to estimate reliability-induced path-delay degradation without repeated aging-aware static timing analysis. AaDaM~\cite{ebrahimipour2020aadam} learns aging-aware cell-library delays with a feed-forward network. All three operate on netlists and timing paths. Our predictor operates on architectural components and on synthetic labels, so its accuracy numbers are not comparable to theirs; we compare only against naive baselines on our own data.
+
+\textbf{Multi-objective mapping.} NSGA-II~\cite{deb2002nsga} remains a standard choice for search with two to four objectives. Differential evolution~\cite{storn1997de,das2016recent} and its variants~\cite{tang2015ide} are strong in continuous spaces; our chromosomes are integer layer-to-cluster assignments, for which NSGA-II with integer repair is a natural fit.
+
+\textbf{RL for hardware management.} PPO~\cite{schulman2017ppo} is widely used for control problems with discrete actions. We apply it to remapping decisions over an aging-aware reward and compare it with simple fixed policies.
+
+% ============================================================
+\section{System Architecture}
+\label{sec:architecture}
+
+The pipeline has five stages. A roofline-style analytical simulator turns a workload and a layer-to-cluster mapping into per-component activity. A feature builder converts activity into an 8-dimensional vector per node. The Hybrid GNN--Transformer maps the graph to a per-node aging score, and a trajectory head extends it to 10 future steps. NSGA-II uses the predictor as a surrogate to search mappings offline, and a PPO agent learns runtime remapping actions.
+
+\subsection{Accelerator graph}
+\label{sec:graph}
+
+The accelerator is a directed graph $G = (V, E)$ with $|V| = 28$: MAC clusters $v_0,\ldots,v_{15}$, SRAM banks $v_{16},\ldots,v_{23}$, and NoC routers $v_{24},\ldots,v_{27}$. MAC cluster $m$ connects to SRAM banks $m \bmod 8$ and $(m+1) \bmod 8$; SRAM bank $b$ connects to router $b \bmod 4$; routers are fully connected. Every link is stored in both directions, giving $|E| = 92$. Each edge carries a weight and a latency (1/1 for compute--memory, 2/2 for memory--network, 4/3 for router--router). These attributes are stored with the graph but are \emph{not} consumed by the GCN and GAT layers in the current implementation.
+
+\subsection{Per-node features}
+\label{sec:features}
+
+Each node has an 8-dimensional feature vector: (0) switching activity; (1) compute utilization (MACs only, zero otherwise); (2) for MACs, the workload's normalized total latency, for SRAMs the access rate, for routers the traffic; (3) a duty-cycle slot that in the current implementation repeats the switching activity; (4) a temperature proxy $\min(1, c_0 + c_1 u + c_2 z)$ with type-specific coefficients, where $z$ is normalized energy (latency for routers); (5) node type in $\{0,1,2\}$; (6) a binary flag for attention-based workloads; and (7) stress time $\log(\max(t,1))/\log(1.8\times 10^6)$, clipped to $[0,1]$. The temperature feature is a proxy, not a thermal simulation.
+
+\subsection{Physics-based aging labels}
+\label{sec:aging_models}
+
+Labels combine three standard degradation models; the models are textbook forms~\cite{hill2022cmos}, not contributions of this work.
+
+\textbf{NBTI:} $\Delta V_{th} = A (\alpha t)^n$ with switching activity $\alpha$, stress time $t$, $A = 0.005$ and $n = 0.25$.
+
+\textbf{HCI:} $\Delta I_d / I_d = B\, J^m \sqrt{t}$ with $B = 10^{-4}$, $m = 0.5$, and $J$ proportional to activity times utilization.
+
+\textbf{TDDB:} $F = 1 - \exp(-\exp(kE - \beta))$ with $k = 2.5$, $\beta = 10$, and $E$ proportional to activity times $V_{dd} = 0.8$\,V. This form has no time dependence and, for $E \le 0.8$, gives $F < 4\times 10^{-4}$, so TDDB contributes negligibly to the labels.
+
+\textbf{Combined score:}
+\begin{equation}
+    s_i = 0.40\, \min\!\Big(\tfrac{\Delta V_{th}}{0.2},1\Big) + 0.35\, \min\!\Big(\tfrac{\Delta I_d/I_d}{0.1},1\Big) + 0.25\, F_i .
+    \label{eq:aging_score}
+\end{equation}
+The weights were chosen by hand and not swept.
+
+\textbf{Trajectory labels.} For forecast step $h = 1,\ldots,10$ the same model is evaluated at cumulative stress time $h\,t$ with switching activity scaled by $(1 + 0.02h)$ plus Gaussian noise ($\sigma = 0.01$). The trajectory targets are therefore a smooth, largely deterministic extrapolation of the current state; the forecasting task is easier than forecasting real, workload-dependent drift.
+
+\subsection{Hybrid GNN--Transformer predictor}
+\label{sec:model}
+
+The predictor applies a linear input projection ($8 \to 256$) with ReLU; three GCN layers~\cite{kipf2017gcn}, each with batch normalization, ReLU and a residual connection; one 4-head GAT layer~\cite{velickovic2018gat} ($4\times 64$, concatenated) with batch normalization and a residual; and a 2-layer transformer encoder (4 heads, FFN width 1024) over the nodes of each graph, with sinusoidal positional encoding by node index and an outer residual. A 3-layer MLP ($256 \to 128 \to 64 \to 1$, ReLU, dropout 0.1) with a sigmoid produces $\hat{y}_i \in [0,1]$. The model has 1.89M parameters.
+
+\subsection{Trajectory head}
+\label{sec:trajectory}
+
+The trajectory model reuses the backbone and concatenates the encoder features $\mathbf{h}_i$ with the (detached) current prediction $\hat{y}_i$:
+$\hat{\mathbf{y}}_i^{\text{traj}} = \sigma(\text{MLP}([\mathbf{h}_i \,\|\, \hat{y}_i])) \in [0,1]^{10}$, with layer widths $[512, 512, 256, 10]$, GELU activations and dropout 0.1. It is trained with discounted MSE plus a variance-matching term,
+\begin{equation}
+    \mathcal{L}_{\text{traj}} = \frac{1}{K} \sum_{k=0}^{K-1} \gamma^k \big(\hat{y}^{(k)} - y^{(k)}\big)^2 + \lambda \,\big|\text{Var}(\hat{\mathbf{y}}) - \text{Var}(\mathbf{y})\big|,
+    \label{eq:traj_loss}
+\end{equation}
+with $\gamma = 0.95$, $K = 10$ and $\lambda = 0.02$, the variance taken across nodes. The encoder is fine-tuned together with the head.
+
+\subsection{NSGA-II mapping optimizer}
+\label{sec:nsga}
+
+A workload with $L$ layers ($L = 12$--$15$ for our workloads) is mapped onto $C = 16$ clusters by an integer chromosome $\mathbf{m} \in \{0,\ldots,15\}^L$. We minimize
+$f_1 = \max_i \hat{s}_i + 0.3\,\text{Var}(\hat{\mathbf{s}})$ (predicted peak aging plus a balance penalty), $f_2$ = latency$/10^8$ cycles and $f_3$ = energy$/10^9$\,pJ, where $\hat{\mathbf{s}}$ is the predictor's output for the simulated activity of mapping $\mathbf{m}$ at a reference stress time of 360{,}000\,s. The population of 20 contains four structured seeds (all layers on cluster 0, round-robin, shuffled round-robin, perturbed round-robin) and 16 random individuals. Variation uses SBX crossover ($p_c = 0.9$, $\eta = 15$) and polynomial mutation ($p = 0.1$, $\eta = 20$) with integer rounding. A SHA-1 keyed cache avoids re-simulating duplicate chromosomes. Search runs for at most 20 generations and stops early if a hypervolume estimate (reference point $[1, 10^9, 10^9]$, computed over the population) improves by less than $10^{-6}$ relative for 8 consecutive generations.
+
+From each run we take the Pareto mapping with the lowest predicted peak (without the balance penalty) and score it twice: with the predictor, as the optimizer sees it, and with the physics label model of Eq.~\eqref{eq:aging_score}, the ground truth of this simulator. Reductions are relative to the static mapping that places every layer on cluster 0. We compare against three references:
+\begin{itemize}
+    \item round-robin (layer $\ell$ on cluster $\ell \bmod 16$);
+    \item same-budget random search: as many uniformly random mappings as the NSGA-II run evaluated, keeping the one with the lowest predicted peak;
+    \item NSGA-II with the physics model instead of the predictor as the aging objective.
+\end{itemize}
+Each search runs with five optimizer seeds, and surrogate NSGA-II also runs once with a larger budget (population 60, 50 generations).
+
+\subsection{PPO runtime controller}
+\label{sec:ppo}
+
+The environment holds a current mapping. Each step it simulates the mapping (on a $16\times 16$ PE array; see Section~\ref{sec:experiments}), computes per-node aging with the physics label model of Eq.~\eqref{eq:aging_score} (the learned predictor is not used inside the environment in the reported run), and builds a 368-dimensional observation: aging vector (28), a heuristic 10-step forecast formed by adding increments $0.01$--$0.05$ to the current aging (280), workload embedding (16), mapping (15), episode progress (1) and per-node budget margin (28). Observations are normalized online with running statistics.
+
+There are five actions: (0) hold; (1) move the first layer assigned to the hottest MAC cluster to the coolest one; (2) rotate every layer by one cluster; (3) move one layer (chosen by step index) by eight clusters; (4) apply the lifetime planner's rebalancing recommendation. The reward is
+\begin{equation}
+    r = \text{clip}\big(0.5\,\Delta_{\text{aging}} + 0.3\,b + 0.2\,\Delta_{\text{lat}},\, -2,\, 2\big),
+    \label{eq:reward}
+\end{equation}
+where $\Delta_{\text{aging}}$ and $\Delta_{\text{lat}}$ are the relative improvements in peak aging and latency over a round-robin reference mapping and $b = 1 - \sigma(\mathbf{s})/\mu(\mathbf{s})$ is a balance score. Episodes last 10 steps.
+
+The actor--critic shares a trunk of two residual blocks (hidden width 128, orthogonal initialization with gain $\sqrt{2}$; actor gain 0.01, critic gain 1.0). PPO~\cite{schulman2017ppo} uses the clipped surrogate, GAE ($\gamma = 0.99$, $\lambda = 0.95$), clip $0.2$, value clipping, 4 epochs per update, minibatch 16, a learning rate decayed linearly from $3\times 10^{-4}$ to $3\times 10^{-5}$, an entropy coefficient annealed from $0.01$ to $0.001$, and early stopping of an update when the approximate KL exceeds $1.5 \times 0.03$. Training runs 30 iterations of 32 steps (960 environment steps).
+
+% ============================================================
+\section{Experimental Setup}
+\label{sec:experiments}
+
+\textbf{Accelerator.} 16 MAC clusters, 8 SRAM banks, 4 routers, 1\,GHz, 0.8\,V, 51.2\,GB/s DRAM and 512\,GB/s NoC bandwidth. The dataset, the predictor and every mapping experiment use a $4\times 4$ PE array. While preparing this paper we found that the released training run had simulated its dataset on $4\times 4$ (dataset defaults overrode the configured $16\times 16$) but ran NSGA-II on $16\times 16$, which gave the predictor out-of-distribution inputs (MAC latency features off by 10--15$\times$). The PE array is now a single setting shared by data generation and runtime; with it, runtime features reproduce the stored test features to $6\times 10^{-8}$, and the released dataset regenerates bit-exactly from code. The PPO controller was trained in a $16\times 16$ environment and is compared with fixed policies in that same environment. That environment scores aging with the physics model, not the predictor, so the mismatch does not affect the PPO results.
+
+\textbf{Workloads.} Layer-level models of ResNet-50 (15 layers), BERT-Base (12), MobileNetV2 (13), EfficientNet-B4 (15) and ViT-B/16 (13). These are reduced representations built from each network's characteristic layer shapes, not full layer-by-layer models; attention score and softmax operations are not modelled.
+
+\textbf{Dataset.} 1{,}500 synthetic snapshots, each a random mapping of a randomly chosen workload simulated at a stress time drawn uniformly from 3{,}600 to $1.8\times 10^{6}$\,s. A seeded random split gives 1{,}200 training, 150 validation and 150 test graphs (4{,}200 test nodes).
+
+\textbf{Training.} AdamW (learning rate $10^{-4}$, weight decay $10^{-5}$), cosine annealing, batch size 16. The predictor trains for up to 60 epochs with early stopping on validation MSE (patience 16); the trajectory model for up to 75 epochs with early stopping on validation $R^2$ (patience 18). All runs use seed 42 on one NVIDIA RTX~3050 (4\,GB).
+
+\textbf{Metrics.} For prediction: $R^2$, MAE, RMSE and Spearman's $\rho$ over all test nodes, against a mean predictor (the per-target test mean) and, for trajectories, a persistence forecast that repeats the first-step target. Prediction metrics also get 95\% bootstrap confidence intervals (2{,}000 resamples of test graphs). For mapping: peak-aging reduction relative to the static mapping, under the predictor and under the physics model (Section~\ref{sec:nsga}). For runtime control: total reward per 10-step episode over 20 seeded episodes. Latency is the median of 300 timed forward passes after 50 warm-up passes (100 timed passes for the CPU batch), measured on an otherwise idle machine.
+
+\textbf{Reproducibility.} \texttt{scripts/verify\_results.py} reloads the released checkpoints, regenerates the dataset from its seed and recomputes every prediction metric; all twelve reported prediction metrics reproduce to within $2\times 10^{-6}$. \texttt{scripts/measure\_paper\_figures.py}, \texttt{scripts/extended\_analysis.py} and \texttt{scripts/variation\_scoping.py} produce every other number and figure below from the released checkpoints, the simulator and the physics model, without any training.
+
+% ============================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Aging prediction}
+
+\begin{table}[t]
+    \centering
+    \caption{Held-out test results (150 graphs, 4{,}200 nodes)}
+    \label{tab:prediction}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Model} & \textbf{$R^2$} & \textbf{MAE} & \textbf{RMSE} & \textbf{$\rho$} \\
+        \midrule
+        Mean predictor & 0 & 0.1069 & 0.1371 & --- \\
+        \textbf{Aging predictor} & \textbf{0.9962} & \textbf{0.0052} & \textbf{0.0085} & \textbf{0.981} \\
+        \midrule
+        Mean predictor (traj.) & 0 & 0.1674 & 0.2112 & --- \\
+        Persistence (traj.) & --- & 0.1042 & 0.1403 & --- \\
+        \textbf{Trajectory head} & \textbf{0.9453} & \textbf{0.0355} & \textbf{0.0494} & \textbf{0.912} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{01_predictor_vs_baselines.png}
+    \caption{Held-out MAE of the predictor and trajectory head against naive baselines.}
+    \label{fig:predictor}
+\end{figure}
+
+Table~\ref{tab:prediction} and Fig.~\ref{fig:predictor} summarize prediction quality. The predictor reaches $R^2 = 0.9962$ and reduces MAE by a factor of about 20 relative to the mean predictor (RMSE skill $0.938$). The high $R^2$ largely reflects how the labels are produced: they are smooth, deterministic functions of a few features, with no process variation or measurement noise. It shows that the architecture can represent the simulator's aging surface; it does not show accuracy on silicon.
+
+Bootstrapping test graphs gives 95\% confidence intervals of $[0.9956, 0.9966]$ for $R^2$ and $[0.0049, 0.0055]$ for MAE. These intervals cover test-sample variation only, not training-seed variation. By node type, MAC clusters reach $R^2 = 0.997$ (MAE 0.0030) and routers 0.995 (MAE 0.0063). SRAM banks reach 0.893 (MAE 0.0091): their labels vary little (s.d.\ 0.036), so a similar absolute error yields a lower $R^2$.
+
+We did not run an architecture ablation for this paper, so we make no claim about the individual contribution of the GCN, GAT and transformer blocks. In particular, because each label is a function of its own node's features, an MLP without message passing may perform as well.
+
+\subsection{Trajectory forecasting}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig_trajectory_per_step}
+    \caption{Trajectory head on the held-out test set: $R^2$ and MAE at each forecast step.}
+    \label{fig:traj_step}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig_per_workload_trajectory_r2}
+    \caption{Per-workload trajectory $R^2$ on the held-out test set ($n$ = number of test graphs per workload).}
+    \label{fig:traj_per_workload}
+\end{figure}
+
+Over all ten steps the trajectory head reaches $R^2 = 0.945$ (95\% CI $[0.9435, 0.9471]$) and MAE $0.036$, about a third of the persistence forecast's MAE. Fig.~\ref{fig:traj_step} shows that MAE grows from 0.024 at step 1 to 0.043 at step 10, while per-step $R^2$ stays between 0.942 and 0.948. Fig.~\ref{fig:traj_per_workload} breaks $R^2$ down by workload. Mean per-step $R^2$ ranges from 0.938 (MobileNetV2) to 0.952 (BERT-Base). With 20--40 test graphs per workload, these per-workload differences are small-sample estimates.
+
+\subsection{NSGA-II mapping}
+\label{sec:nsga_results}
+
+\begin{table}[t]
+    \centering
+    \caption{Peak-aging reduction (\%) relative to placing all layers on cluster 0, at 360{,}000\,s. ``Pred.'': as scored by the predictor that guided the search (seed 42 / larger budget). The other columns are scored by the physics model and averaged over 5 optimizer seeds; their s.d.\ is $\le 0.03$.}
+    \label{tab:nsga}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lcccccc}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Pred.}} & \multicolumn{4}{c}{\textbf{Physics model}} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-7}
+        \textbf{Workload} & \textbf{NSGA} & \textbf{large} & \textbf{RR} & \textbf{Rand.} & \textbf{NSGA} & \textbf{NSGA$^\dagger$} \\
+        \midrule
+        ResNet-50       & 20.4 & 21.0 & 21.65 & 21.64 & 21.64 & 21.65 \\
+        BERT-Base       & 23.8 & 33.4 & 21.66 & 21.65 & 21.65 & 21.66 \\
+        MobileNetV2     & 20.8 & 20.6 & 21.64 & 21.60 & 21.58 & 21.64 \\
+        EfficientNet-B4 & 15.2 & 17.3 & 21.65 & 21.64 & 21.63 & 21.65 \\
+        ViT-B/16        & 27.8 & 38.6 & 21.65 & 21.65 & 21.64 & 21.65 \\
+        \bottomrule
+    \end{tabular}
+    \\[2pt]{\footnotesize RR: round-robin. Rand.: same-budget random search. NSGA: surrogate-guided. NSGA$^\dagger$: physics model as objective.}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.9\textwidth]{fig_mapping_study}
+    \caption{Left: physics-model peak-aging reduction of each mapping strategy (5 seeds, $\pm 1$ s.d.). Right: predicted versus physics-model peak aging for the random mappings evaluated by the random-search baseline. Once load is spread, the physics peak is pinned near 0.3565 (a NoC router), while the predictor's peak still varies.}
+    \label{fig:mapping_study}
+\end{figure*}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig_pareto_front_3d}
+    \caption{BERT-Base Pareto set of surrogate-guided NSGA-II (seed 42) over the three objectives.}
+    \label{fig:pareto_3d}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig_aging_heatmap_before_after}
+    \caption{Predicted per-MAC-cluster aging for BERT-Base: all layers on cluster 0 (left) and the lowest-peak surrogate NSGA-II mapping (right).}
+    \label{fig:heatmap}
+\end{figure}
+
+Table~\ref{tab:nsga} and Fig.~\ref{fig:mapping_study} summarize the mapping study. Guided by the predictor, NSGA-II reports peak-aging reductions of 15.2--27.8\% (mean 21.6\%) relative to the single-cluster mapping, and up to 38.6\% with a larger budget. Scored by the physics model, the same mappings reduce peak aging by 21.6--21.7\%. So do round-robin, same-budget random search and NSGA-II run directly on the physics model. Across all five workloads and five seeds, no strategy improves on round-robin by more than 0.01 percentage points.
+
+The reason is structural. With all layers on one cluster, the peak is that MAC cluster (physics score 0.455). As soon as layers are spread, the peak moves to a NoC router, at 0.3565 for every workload. The simulator's router traffic does not depend on which cluster runs which layer, so no mapping can lower it. Over 200 random mappings per workload, the physics peak varies with a standard deviation of at most 0.006 and lies on a router in 95--100\% of cases. The predictor's per-node errors (router MAE 0.0063) are of the same size as these differences, so its ranking of spread mappings is essentially noise: Spearman $\rho = 0.17$ over 8{,}889 random mappings. The predicted gains beyond round-robin are therefore model error that the optimizer exploits, and a larger search budget exploits them more (38.6\% predicted for ViT-B/16 against 21.6\% real). Node-level accuracy ($R^2 = 0.996$) does not, by itself, make the predictor a useful surrogate for this objective. Fig.~\ref{fig:pareto_3d} and Fig.~\ref{fig:heatmap} show the BERT-Base Pareto set and the predicted MAC-cluster aging before and after.
+
+\textbf{When does aging-aware mapping pay off?} Without process variation all MAC clusters age identically, so spreading load is optimal and round-robin already does it. We added per-node lognormal variation (fixed per simulated die, three dies per setting) to the physics model and compared round-robin with NSGA-II on that model (Table~\ref{tab:variation}). With $\sigma = 0.1$, NSGA-II lowers peak aging by $8.1\pm5.9$\% relative to round-robin, and with $\sigma = 0.2$ by $15.3\pm11.0$\% (up to 25.1\%). The gain depends on the die: on one of the three it is near zero because round-robin happens to avoid the weak units. The result is the same for $4\times4$ and $16\times16$ PE arrays (8.1\% and 15.3\% for both). A learned surrogate is therefore worth its cost only if it captures per-unit variation, which the released predictor, trained without variation, cannot.
+
+\begin{table}[t]
+    \centering
+    \caption{NSGA-II on the physics model versus round-robin under per-node process variation (5 workloads $\times$ 3 simulated dies; $\sigma = 0$: one die).}
+    \label{tab:variation}
+    \begin{tabular}{lccc}
+        \toprule
+        $\sigma$ & \textbf{Mean gain} & \textbf{s.d.} & \textbf{Range} \\
+        \midrule
+        0   & 0.00\% & 0.01 & 0.00 to 0.02\% \\
+        0.1 & 8.10\% & 5.92 & $-0.03$ to 13.76\% \\
+        0.2 & 15.26\% & 10.97 & 0.00 to 25.10\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The NSGA-II numbers stored in \texttt{eval\_results.json} differ from Table~\ref{tab:nsga} for three reasons, all found while preparing this paper and fixed in the released code. First, in the training run the trajectory head shared, and fine-tuned, the predictor's encoder, so the search used a predictor that was never evaluated. Second, the stored reduction compared the optimizer's objective $f_1$, which includes the variance penalty, against an initial value without it. Third, the search simulated a different PE array from the one the predictor was trained on (Section~\ref{sec:experiments}).
+
+\subsection{Runtime control}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{04_ppo_reward.png}
+    \caption{Mean total episode reward per PPO training iteration (30 iterations of 32 steps).}
+    \label{fig:ppo}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig_ppo_baseline_comparison}
+    \caption{Total reward per 10-step episode for fixed policies (20 seeded episodes each, $\pm 1$ s.d.) and for PPO during training.}
+    \label{fig:ppo_baselines}
+\end{figure}
+
+\begin{table}[t]
+    \centering
+    \caption{Total reward per 10-step episode for every fixed action and a greedy one-step oracle (20 seeded episodes, PPO training environment).}
+    \label{tab:policies}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Policy} & \textbf{Reward} \\
+        \midrule
+        Always rotate (action 2) & $1.574 \pm 0.124$ \\
+        Greedy one-step oracle   & $1.572 \pm 0.154$ \\
+        Hottest-to-coolest (1)   & $1.048 \pm 0.185$ \\
+        Random                   & $1.021 \pm 0.376$ \\
+        Hold (0) / planner (4)   & $0.726 \pm 0.240$ \\
+        Move one layer by 8 (3)  & $0.140 \pm 0.684$ \\
+        \midrule
+        PPO, training mean / best iteration & 1.032 / 1.460 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+During training the mean episode reward went from $1.092$ in the first iteration to $0.982$ in the last, with a mean of $1.032$ and a best iteration of $1.460$ (Fig.~\ref{fig:ppo}). The reward does rise during training: the last ten iterations average $1.200$ against $0.808$ for the first ten. Fig.~\ref{fig:ppo_baselines} and Table~\ref{tab:policies} put this on the same scale as fixed policies evaluated in the same environment. The threshold policy never fires at these aging levels and coincides with hold, and the planner action scores exactly the same as hold. PPO's mean training reward is at the level of the random policy, and its best iteration stays below always rotating. (Training rewards come from a stochastic policy on unseeded episodes, so this comparison is approximate.)
+
+A greedy oracle that tries every action on a copy of the environment and keeps the one with the highest immediate reward scores the same as always rotating. Rotation keeps the mapping a round-robin permutation, which by the analysis in Section~\ref{sec:nsga_results} is already optimal without variation. The environment as configured therefore offers essentially no headroom over a fixed policy, so a learned controller cannot show an advantage in it. A meaningful test needs the process-variation setting of Table~\ref{tab:variation} and a much longer budget than 960 steps. The released checkpoints do not include the observation-normalization statistics, so the trained policy cannot be re-evaluated deterministically; the released trainer now saves them.
+
+\subsection{Model size and latency}
+
+The predictor has 1.89M parameters (7.2\,MB in FP32) and the predictor with trajectory head 2.42M (9.2\,MB). On an otherwise idle laptop, one 28-node graph takes a median of 5.4\,ms (p95 8.0\,ms) for the predictor and 5.9\,ms for predictor plus trajectory head on an RTX~3050 Laptop GPU, and 4.1\,ms and 5.9\,ms on the 12-thread 12th-generation Intel CPU. A batch of 64 graphs takes 8.3\,ms on the GPU and 45\,ms on the CPU. Single-graph latency is dominated by kernel-launch and framework overhead rather than arithmetic, so the CPU is competitive. A remapping decision every hour of operation is far within this budget.
+
+% ============================================================
+\section{Limitations and Threats to Validity}
+\label{sec:limitations}
+
+\textbf{Synthetic, uncalibrated data.} All labels come from our analytical simulator and textbook aging models with uncalibrated coefficients. There is no silicon or external validation. The prediction results show that the model fits the simulator.
+
+\textbf{Single training seed.} Every model was trained once (seed 42) on 1{,}500 snapshots. The bootstrap intervals cover test-set sampling, not training variance, and the optimizer seeds cover search variance only.
+
+\textbf{Saturated mapping objective.} Router traffic in the simulator does not depend on the mapping, and without variation all MAC clusters are identical. Peak aging is therefore minimized by any spread mapping. The variation study uses the physics model only; a learned surrogate trained with variation is untested.
+
+\textbf{Simplified labels.} TDDB is effectively zero under our parameters, so labels are driven by NBTI and HCI. Trajectory labels are a smooth extrapolation of the current state rather than simulated future workload behaviour.
+
+\textbf{Model inputs.} Edge weights and latencies are not used by the graph layers, and feature 3 duplicates feature 0.
+
+\textbf{Reduced workloads.} Workloads are 12--15-layer abstractions of the named networks, without attention score and softmax operations.
+
+\textbf{PPO.} The controller was trained for only 960 steps in an environment where a fixed policy is already optimal, and it acts on physics-model aging with a heuristic forecast rather than on the learned predictor and trajectory head.
+
+\textbf{No ablation.} We did not measure the contribution of individual architectural blocks or the effect of training-set size.
+
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+In simulation, a Hybrid GNN--Transformer fits component-level aging labels on an accelerator graph closely ($R^2 = 0.996$), forecasts a 10-step trajectory with a third of a persistence forecast's error, and runs in about 5\,ms per graph. Used as an optimization surrogate, it does not produce better mappings than round-robin. In this simulator, peak aging after load spreading is set by NoC routers that the mapping cannot relieve, and the surrogate's errors are as large as the differences it would need to resolve. A greedy oracle shows that the runtime environment likewise leaves nothing for a learned controller to gain. Per-node process variation is what makes aging-aware mapping worthwhile: with it, physics-guided search beats round-robin by 8--15\% on average. The next steps follow directly:
+\begin{itemize}
+    \item train the surrogate on variation-aware data with the per-unit variation as an input;
+    \item make NoC traffic mapping-dependent;
+    \item judge surrogates by decision quality, not node-level $R^2$;
+    \item run ablations and multiple training seeds;
+    \item retrain PPO in the variation setting with a realistic budget.
+\end{itemize}
+
+Code, checkpoints and figure scripts: \url{https://github.com/grizzleyyybear/adaptive-aging-aware-DNN}.
+
+
+% ============================================================
+\begin{thebibliography}{13}
+
+\bibitem{hill2022cmos}
+I.~Hill, P.~Chanawala, R.~Singh, S.~A. Sheikholeslam, and A.~Ivanov,
+``CMOS reliability from past to future: A survey of requirements, trends, and prediction methods,''
+\emph{IEEE Trans. Device Mater. Rel.}, vol.~22, no.~1, pp.~1--18, Mar. 2022, doi:10.1109/TDMR.2021.3131345.
+
+\bibitem{kim2023reliability}
+S.~Kim \emph{et al.},
+``Reliability assessment of 3nm GAA logic technology featuring multi-bridge-channel FETs,''
+in \emph{Proc. IEEE Int. Rel. Phys. Symp. (IRPS)}, Mar. 2023, pp.~1--8, doi:10.1109/IRPS48203.2023.10117953.
+
+\bibitem{bu2024multiview}
+A.~Bu, X.~Li, Z.~Li, and Y.~Chen,
+``Multi-view graph learning for path-level aging-aware timing prediction,''
+\emph{Electronics}, vol.~13, no.~17, Art.~no.~3479, Sep. 2024, doi:10.3390/electronics13173479.
+
+\bibitem{ebrahimipour2020aadam}
+S.~M. Ebrahimipour, B.~Ghavami, H.~Mousavi, M.~Raji, Z.~Fang, and L.~Shannon,
+``AADAM: A fast, accurate, and versatile aging-aware cell library delay model using feed-forward neural network,''
+in \emph{Proc. IEEE/ACM Int. Conf. Comput.-Aided Design (ICCAD)}, Nov. 2020, pp.~1--9, doi:10.1145/3400302.3415605.
+
+\bibitem{alrahis2022gnn4rel}
+L.~Alrahis, J.~Knechtel, F.~Klemme, H.~Amrouch, and O.~Sinanoglu,
+``GNN4REL: Graph neural networks for predicting circuit reliability degradation,''
+\emph{IEEE Trans. Comput.-Aided Design Integr. Circuits Syst.}, vol.~41, no.~11, pp.~3826--3837, Nov. 2022.
+
+\bibitem{deb2002nsga}
+K.~Deb, A.~Pratap, S.~Agarwal, and T.~Meyarivan,
+``A fast and elitist multiobjective genetic algorithm: NSGA-II,''
+\emph{IEEE Trans. Evol. Comput.}, vol.~6, no.~2, pp.~182--197, Apr. 2002, doi:10.1109/4235.996017.
+
+\bibitem{schulman2017ppo}
+J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, and O.~Klimov,
+``Proximal policy optimization algorithms,''
+\emph{arXiv preprint arXiv:1707.06347}, Jul. 2017.
+
+\bibitem{das2016recent}
+S.~Das, S.~S. Mullick, and P.~N. Suganthan,
+``Recent advances in differential evolution---An updated survey,''
+\emph{Swarm Evol. Comput.}, vol.~27, pp.~1--30, Apr. 2016, doi:10.1016/j.swevo.2016.01.004.
+
+\bibitem{tang2015ide}
+L.~Tang, Y.~Dong, and J.~Liu,
+``Differential evolution with an individual-dependent mechanism,''
+\emph{IEEE Trans. Evol. Comput.}, vol.~19, no.~4, pp.~560--574, Aug. 2015, doi:10.1109/TEVC.2014.2360890.
+
+\bibitem{storn1997de}
+R.~Storn and K.~Price,
+``Differential evolution---A simple and efficient heuristic for global optimization over continuous spaces,''
+\emph{J. Global Optim.}, vol.~11, no.~4, pp.~341--359, Dec. 1997, doi:10.1023/A:1008202821328.
+
+\bibitem{kipf2017gcn}
+T.~N. Kipf and M.~Welling,
+``Semi-supervised classification with graph convolutional networks,''
+in \emph{Proc. Int. Conf. Learn. Representations (ICLR)}, Apr. 2017.
+
+\bibitem{velickovic2018gat}
+P.~Veli\v{c}kovi\'{c}, G.~Cucurull, A.~Casanova, A.~Romero, P.~Li\`{o}, and Y.~Bengio,
+``Graph attention networks,''
+in \emph{Proc. Int. Conf. Learn. Representations (ICLR)}, May 2018.
+
+\end{thebibliography}
+
+\end{document}

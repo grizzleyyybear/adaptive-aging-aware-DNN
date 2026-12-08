@@ -103,7 +103,7 @@ class AcceleratorGraph:
                 edge_attr.append([w, float(l)])
             edge_attr_tensor = torch.tensor(edge_attr, dtype=torch.float32)
             
-        x = torch.tensor(node_features, dtype=torch.float32)
+        x = torch.as_tensor(node_features, dtype=torch.float32)
         
         assert edge_index.shape[0] == 2, f"edge_index must be [2, E], got {edge_index.shape}"
         assert edge_index.dtype == torch.long, f"edge_index must be long, got {edge_index.dtype}"
@@ -113,7 +113,24 @@ class AcceleratorGraph:
 
     def update_node_features(self, activity_dict: dict) -> None:
         """Updates internal graph structure with raw simulation values. Optional helper."""
-        pass # The prompt specified using FeatureBuilder for arrays
+        if not self.graph.nodes:
+            self.build()
+
+        aliases = {
+            "mac": ("mac_utilization", "switching_activity"),
+            "sram": ("sram_access_rate", "switching_activity"),
+            "router": ("noc_traffic", "switching_activity"),
+        }
+        for node_id, info in self.node_info.items():
+            node_type = info["type"]
+            local_idx = int(info["local_idx"])
+            for key in aliases.get(node_type, ()):
+                values = activity_dict.get(key)
+                if values is None or len(values) == 0:
+                    continue
+                arr = np.asarray(values, dtype=np.float32).reshape(-1)
+                self.graph.nodes[node_id]["activity"] = float(arr[min(local_idx, len(arr) - 1)])
+                break
 
     def get_aging_vector(self) -> np.ndarray:
         """

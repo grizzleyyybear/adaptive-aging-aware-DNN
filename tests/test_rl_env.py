@@ -7,8 +7,11 @@ from planning.lifetime_planner import LifetimePlanner
 from rl.environment import AgingControlEnv
 from rl.policy_network import ActorCritic
 from graph.accelerator_graph import AcceleratorGraph
+from aging_models.aging_label_generator import AgingLabelGenerator
+from features.feature_builder import FeatureBuilder
 
-def test_gym_environment():
+@pytest.mark.parametrize("physics", ["legacy", "mechanism"])
+def test_gym_environment(physics):
     # Setup dependencies
     cfg = OmegaConf.create({
         'pe_array': [8, 8],
@@ -26,7 +29,9 @@ def test_gym_environment():
     sim = TimeloopRunner(cfg)
     planner = LifetimePlanner(graph, cfg)
     
-    env = AgingControlEnv(sim, planner, None, None, graph, None, None, None, cfg)
+    ag = AgingLabelGenerator(cfg=OmegaConf.create({"accelerator": {"physics": physics}}))
+    fb = FeatureBuilder(OmegaConf.merge(cfg, {"physics": physics}))
+    env = AgingControlEnv(sim, planner, None, ag, graph, None, None, fb, cfg)
     
     # 1. Test Reset
     obs, info = env.reset(seed=42)
@@ -54,6 +59,10 @@ def test_gym_environment():
 
     env.step(env.action_space.sample())
     assert np.all(env.mechanism_state >= first_state)
+    if physics == "mechanism":
+        assert np.any(env.mechanism_state > first_state)  # state accumulates
+    else:
+        assert np.all(env.mechanism_state == 0.0)  # legacy: running max of closed-form scores
 
     env.reset(seed=7)
     assert np.all(env.mechanism_state == 0.0)
