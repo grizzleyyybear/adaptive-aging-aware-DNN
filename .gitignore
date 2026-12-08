@@ -41,6 +41,9 @@ checkpoints/*_state.pt
 checkpoints_*/
 eval_results_a100_*.json
 
+# ── Generated figures ─────────────────────────────────────────────────────────
+output_figures/
+
 # ── Jupyter ───────────────────────────────────────────────────────────────────
 .ipynb_checkpoints/
 *.ipynb
@@ -61,3 +64,6 @@ wandb/
 # Reference draft PDFs (AI-generated starting points, not part of repo)
 Aging_Aware_DNN_*.pdf
 
+.venv
+.claude
+*:Zone.Identifier

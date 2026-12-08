@@ -69,12 +69,14 @@ def main() -> int:
     ap.add_argument("--aging-variation", type=float, default=0.0, help="must match the training run")
     ap.add_argument("--tag", default="", help="suffix for output files")
     ap.add_argument("--pe-array", default="4,4", help="must match the training run (run_eval --pe-array)")
+    ap.add_argument("--physics", default="legacy", help="must match the training run (run_eval --physics)")
     ap.add_argument("--latency-only", action="store_true", help="only re-measure latency and update the JSON")
     args = ap.parse_args()
     sfx = f"_{args.tag}" if args.tag else ""
     ckpt = Path(args.ckpt_dir)
     size = args.dataset_size or json.loads((REPO_ROOT / "eval_results.json").read_text(encoding="utf-8"))["dataset_size"]
-    sys.argv = [sys.argv[0], "--quality", "--dataset-size", str(size), "--aging-variation", str(args.aging_variation), "--pe-array", args.pe_array]
+    sys.argv = [sys.argv[0], "--quality", "--dataset-size", str(size), "--aging-variation", str(args.aging_variation), "--pe-array", args.pe_array,
+                "--physics", args.physics]
     import torch
     from torch_geometric.data import Batch
     from torch_geometric.loader import DataLoader

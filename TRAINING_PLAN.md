@@ -33,6 +33,7 @@ New flags in `run_eval.py`:
 | `--ppo-hidden N` | PPO actor-critic width (default 128). |
 | `--aging-variation S` | Per-node lognormal process variation in the physics labels. Existed before; it is now part of the cache key, so it no longer silently reuses the no-variation dataset. |
 | `--pe-array R,C` | PE array of the simulated accelerator, shared by data generation and runtime (default `4,4`, the released data). Non-default values get their own dataset cache file. |
+| `--physics legacy\|mechanism` | Aging physics (`accelerator.physics`). `legacy` (default) is the released label model. `mechanism` is the stateful NBTI/HCI/TDDB model with voltage/temperature acceleration, a Weibull TDDB hazard and the simulator's thermal model; its dataset is the causal temporal one (see E7). Process variation and NBTI recovery are legacy-only. |
 
 Measured cost on the RTX 3050 laptop (idle):
 
@@ -221,8 +222,10 @@ greedy one-step oracle (`eval_ppo_policy.py` prints all five), mean ± s.d. over
 - **c. Per-node variation as an input feature** (see E4). Expose the multiplier from
   `AgingLabelGenerator._variation_scales` and append it in `graph/graph_dataset.py`. Then
   train with several `variation_seed` chips so the model generalises across dies.
-- **d. Time-dependent TDDB.** `aging_models/tddb_model.py` has no time dependence and
-  contributes < 4e-4. Use a Weibull form F = 1 − exp(−(t/η)^β) with field-dependent η.
+- **d. Time-dependent TDDB.** *Implemented, opt-in.* The released (legacy) TDDB proxy has no
+  time dependence and contributes < 4e-4. `--physics mechanism` uses a Weibull hazard
+  F = 1 − exp(−(t/η)^β) with field- and temperature-dependent η, accumulated over time. It
+  still needs a training run: E7b.
 
 - **e. Mapping-dependent NoC traffic.** In `simulator/timeloop_runner.py` router traffic does
   not depend on which cluster runs which layer, which pins peak aging at the router floor.
@@ -232,6 +235,49 @@ greedy one-step oracle (`eval_ppo_policy.py` prints all five), mean ± s.d. over
   happens with process variation (E4) but never without it.
 
 Each of these changes the dataset or the model, so re-run E1 and E2 afterwards.
+
+## E7: Mechanism physics and the temporal model (closes "smooth-extrapolation trajectory labels")
+
+The released trajectory labels extrapolate the current snapshot. Under `--physics mechanism`
+each sample is a causal simulator sequence instead: four past intervals (inputs `x_history`,
+`[N, 4, 8]`) and ten future ones (targets `y_mechanism_trajectory`, `[N, 10, 3]` for
+NBTI/HCI/TDDB), with raw degradation state carried across intervals.
+`TemporalMechanismTrajectoryGNN` runs the shared GCN/GAT/transformer encoder on each frame and
+a GRU over time. `CurrentMechanismTrajectoryGNN` is the matched static control that sees only
+the last frame. All temporal scripts force `--physics mechanism` through
+`scripts/compare_static_temporal.load_config`.
+
+**E7a. Fair static-versus-temporal validation.** Same three learning rates and seeds for both
+families, selection by mean validation loss only, then test metrics, history-order
+diagnostics and CUDA cost:
+
+```bash
+python scripts/run_final_temporal_validation.py   --dataset-size 512 --dataset-seed 42 --split-seed 42   --seeds 42 123 2026 --learning-rates 1e-4 3e-4 1e-3   --epochs 50 --batch-size 32 --device cuda:0   --output-dir outputs/final_temporal_validation
+```
+
+Supporting runs: `scripts/audit_temporal_targets.py` (target variance and saturation; do this
+first), `scripts/compare_static_temporal.py` (single reference comparison),
+`scripts/run_temporal_history_ablation.py --history-lengths 1 2 4`,
+`scripts/run_temporal_learning_rate_sweep.py` and `scripts/run_temporal_multiseed.py`. Each
+script's `--help` lists its options.
+
+**Success criterion:** the temporal model has lower test MAE than the static control for the
+validation-selected configuration, across all three seeds, and the history ablation shows the
+gain grows with history length. Report TDDB separately: its normalised targets have very low
+variance, so TDDB R² is not a usable decision metric.
+
+**E7b. Released pipeline on mechanism labels.** Retrain the hybrid predictor and trajectory
+head on the mechanism dataset, then repeat the physics-scored mapping study:
+
+```bash
+python run_eval.py $BASE --physics mechanism --predict-only   --ckpt-dir runs/mech_s42 --results-path runs/mech_s42.json
+python scripts/verify_results.py --physics mechanism --ckpt-dir runs/mech_s42 --results runs/mech_s42.json
+python scripts/extended_analysis.py --physics mechanism --ckpt-dir runs/mech_s42 --tag mech
+```
+
+**Success criterion:** predictor test R² stays above 0.95 on the harder labels, and the
+mapping study shows whether temperature-dependent aging breaks the router floor (Section V-B
+of the paper). Without that, mapping still cannot matter here.
 
 ## Not fixable by training
 
@@ -247,5 +293,6 @@ Each of these changes the dataset or the model, so re-run E1 and E2 afterwards.
    the limitation paragraphs each experiment closes.
 2. Re-run `scripts/verify_results.py --ckpt-dir ... --results ...` for any checkpoint you
    promote to `checkpoints/`. Add the run's `--pe-array` / `--aging-variation`. It checks
-   full-architecture runs only; it does not handle `--components` ablations.
+   full-architecture runs only; it does not handle `--components` ablations. Add `--physics
+   mechanism` for E7b checkpoints.
 3. Rebuild the PDF: `cd paper && tectonic main.tex`.

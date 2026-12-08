@@ -26,11 +26,13 @@ def main() -> int:
     ap.add_argument("--episodes", type=int, default=20)
     ap.add_argument("--pe-array", default="4,4", help="must match run_eval --pe-array of the training run")
     ap.add_argument("--aging-variation", default="0.0", help="must match run_eval --aging-variation of the training run")
+    ap.add_argument("--physics", default="legacy", help="must match run_eval --physics of the training run")
     ap.add_argument("--out", default=None, help="optional JSON output path")
     args = ap.parse_args()
     ckpt = Path(args.ckpt_dir)
 
-    sys.argv = [sys.argv[0], "--quality", "--pe-array", args.pe_array, "--aging-variation", args.aging_variation]
+    sys.argv = [sys.argv[0], "--quality", "--pe-array", args.pe_array, "--aging-variation", args.aging_variation,
+                "--physics", args.physics]
     import numpy as np
     import torch
     import run_eval

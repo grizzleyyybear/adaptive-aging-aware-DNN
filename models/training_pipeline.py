@@ -5,10 +5,13 @@ from torch_geometric.loader import DataLoader
 import wandb
 import numpy as np
 import logging
+import time
 from pathlib import Path
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from scipy.stats import spearmanr
 from omegaconf import DictConfig
+
+from evaluation.trajectory_metrics import compute_mechanism_trajectory_metrics
 
 from utils.device import (
     configure_torch_runtime,
@@ -27,11 +30,24 @@ class TrainingPipeline:
     """
     Standardizes training loop for the GNN models.
     """
-    def __init__(self, config: DictConfig, model: nn.Module, dataset, checkpoint_dir=None, resume: bool = True):
+    def __init__(
+        self,
+        config: DictConfig,
+        model: nn.Module,
+        dataset,
+        checkpoint_dir=None,
+        resume: bool | None = None,
+        split_seed: int | None = None,
+    ):
+        """split_seed=None keeps the released behaviour: split seed 42, shuffling from the
+        global torch RNG, and resume from {prefix}state.pt. An explicit split_seed (the
+        controlled temporal experiments) seeds both the split and the shuffle order and,
+        unless resume is given, always trains from scratch so sweeps never reuse a stale run."""
         self.config = config
         self.model = model
         self.dataset = dataset
-        self.resume = resume
+        self.resume = (split_seed is None) if resume is None else bool(resume)
+        self.split_seed = 42 if split_seed is None else int(split_seed)
         self.device = resolve_device(get_device_request(self.config))
         configure_torch_runtime(self.device)
         self.non_blocking = use_non_blocking(self.device)
@@ -72,10 +88,19 @@ class TrainingPipeline:
                     val_len -= 1
         
         # For simplicity in Phase 2 unless specifically requested, we use random split
-        generator = torch.Generator().manual_seed(42)
+        generator = torch.Generator().manual_seed(self.split_seed)
         train_set, val_set, test_set = torch.utils.data.random_split(dataset, [train_len, val_len, test_len], generator=generator)
-        
-        self.train_loader = DataLoader(train_set, batch_size=self.batch_size, shuffle=True, **self.loader_kwargs)
+
+        self._train_loader_generator = (
+            None if split_seed is None else torch.Generator().manual_seed(self.split_seed)
+        )
+        self.train_loader = DataLoader(
+            train_set,
+            batch_size=self.batch_size,
+            shuffle=True,
+            generator=self._train_loader_generator,
+            **self.loader_kwargs,
+        )
         self.val_loader = DataLoader(val_set, batch_size=self.batch_size, shuffle=False, **self.loader_kwargs)
         self.test_loader = DataLoader(test_set, batch_size=self.batch_size, shuffle=False, **self.loader_kwargs)
         
@@ -89,17 +114,57 @@ class TrainingPipeline:
         else:
             self.criterion = nn.MSELoss()
             self.is_trajectory = False
-            
+
+        # Models may declare their inputs/targets/checkpoint names (temporal models do).
+        self.uses_x_history = bool(getattr(self.model, 'uses_x_history', False))
+        default_target_name = 'y_trajectory' if self.is_trajectory else 'y'
+        default_prefix = 'trajectory_' if self.is_trajectory else 'predictor_'
+        self.target_name = getattr(self.model, 'target_name', default_target_name)
+        self.checkpoint_prefix = getattr(self.model, 'checkpoint_prefix', default_prefix)
+        # Kept separate from ``train()``'s return value so existing callers that
+        # expect only test metrics remain compatible.
+        self.training_history = []
+        self.training_summary = {}
+
+    def _forward_batch(self, batch):
+        if self.uses_x_history:
+            if not hasattr(batch, 'x_history'):
+                raise ValueError("Temporal models require batch.x_history")
+            return self.model(batch.x_history, batch.edge_index, batch.edge_attr, batch.batch)
+        return self.model(batch.x, batch.edge_index, batch.edge_attr, batch.batch)
+
+    def _target_batch(self, batch):
+        if not hasattr(batch, self.target_name):
+            raise ValueError(f"Model target '{self.target_name}' is missing from the batch")
+        return getattr(batch, self.target_name)
+
+    def _compute_loss(self, preds, target):
+        if preds.shape != target.shape:
+            raise ValueError(
+                "Prediction and target shapes must match exactly; "
+                f"got {tuple(preds.shape)} and {tuple(target.shape)}"
+            )
+        return self.criterion(preds, target)
+
     def train(self) -> dict:
         # For trajectory: monitor R² (higher=better). For predictor: monitor loss (lower=better).
         best_val_loss = float('-inf') if self.is_trajectory else float('inf')
+        best_epoch = None
+        best_validation_loss = None
         patience_counter = 0
         start_epoch = 0
+        stopped_early = False
+        self.training_history = []
+
+        if self.device.type == "cuda":
+            torch.cuda.synchronize(self.device)
+            torch.cuda.reset_peak_memory_stats(self.device)
+        training_start = time.perf_counter()
 
         checkpoint_dir = self._checkpoint_dir if self._checkpoint_dir else Path("checkpoints")
         checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
-        prefix = "trajectory_" if self.is_trajectory else "predictor_"
+        prefix = self.checkpoint_prefix
         best_path = checkpoint_dir / f"{prefix}best.pt"
         last_path = checkpoint_dir / f"{prefix}last.pt"
         state_path = checkpoint_dir / f"{prefix}state.pt"
@@ -143,20 +208,19 @@ class TrainingPipeline:
                 "completed": completed,
             }, state_path)
 
-        early_stopped = False
         for epoch in range(start_epoch, self.epochs):
             # Training Phase
             self.model.train()
             train_loss = 0.0
+            learning_rate = float(self.optimizer.param_groups[0]['lr'])
 
             for batch in self.train_loader:
                 batch = batch.to(self.device, non_blocking=self.non_blocking)
                 self.optimizer.zero_grad()
 
-                preds = self.model(batch.x, batch.edge_index, batch.edge_attr, batch.batch)
-
-                target = batch.y_trajectory if self.is_trajectory else batch.y
-                loss = self.criterion(preds, target)
+                preds = self._forward_batch(batch)
+                target = self._target_batch(batch)
+                loss = self._compute_loss(preds, target)
 
                 loss.backward()
                 nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=1.0)
@@ -170,6 +234,15 @@ class TrainingPipeline:
             # Validation Phase
             val_metrics = self.evaluate(split='val')
             val_loss = val_metrics['loss']
+            self.training_history.append({
+                'epoch': epoch + 1,
+                'train_loss': float(train_loss),
+                'val_loss': float(val_loss),
+                'val_mae': float(val_metrics['mae']),
+                'val_rmse': float(val_metrics['rmse']),
+                'val_r2': float(val_metrics['r2']),
+                'learning_rate': learning_rate,
+            })
 
             if wandb.run is not None:
                 try:
@@ -193,7 +266,9 @@ class TrainingPipeline:
                 improved = metric_val < best_val_loss
 
             if improved:
-                best_val_loss = metric_val
+                best_val_loss = float(metric_val)
+                best_epoch = epoch + 1
+                best_validation_loss = float(val_loss)
                 patience_counter = 0
                 atomic_torch_save(self.model.state_dict(), best_path)
             else:
@@ -206,17 +281,48 @@ class TrainingPipeline:
 
             if patience_counter >= self.patience:
                 print(f"Early stopping at epoch {epoch}")
-                early_stopped = True
+                stopped_early = True
                 break
 
         # Mark training complete so a re-run skips straight to evaluation.
         _save_state(epoch_done=self.epochs, completed=True)
-        _ = early_stopped
+
+        if self.device.type == "cuda":
+            torch.cuda.synchronize(self.device)
+        training_seconds = time.perf_counter() - training_start
+        peak_cuda_memory_bytes = (
+            int(torch.cuda.max_memory_allocated(self.device)) if self.device.type == "cuda" else None
+        )
 
         # Load best for final test eval
         if best_path.exists():
             self.load_checkpoint(best_path)
+        if self.device.type == "cuda":
+            torch.cuda.synchronize(self.device)
+        evaluation_start = time.perf_counter()
         test_metrics = self.evaluate(split='test')
+        if self.device.type == "cuda":
+            torch.cuda.synchronize(self.device)
+        evaluation_seconds = time.perf_counter() - evaluation_start
+
+        # best_epoch/history cover this process only; a resumed run reports the epochs it ran.
+        self.training_summary = {
+            'epochs_requested': int(self.epochs),
+            'epochs_completed': len(self.training_history),
+            'resumed_from_epoch': int(start_epoch),
+            'best_epoch': best_epoch,
+            'best_val_loss': best_validation_loss,
+            'best_monitor_name': 'r2' if self.is_trajectory else 'loss',
+            'best_monitor_value': best_val_loss if best_epoch is not None else None,
+            'stopped_early': stopped_early,
+            'training_seconds': float(training_seconds),
+            'evaluation_seconds': float(evaluation_seconds),
+            'peak_cuda_memory_bytes': peak_cuda_memory_bytes,
+            'peak_cuda_memory_mb': (
+                float(peak_cuda_memory_bytes / (1024 ** 2)) if peak_cuda_memory_bytes is not None else None
+            ),
+            'history': list(self.training_history),
+        }
 
         return test_metrics
         
@@ -231,10 +337,10 @@ class TrainingPipeline:
         with torch.no_grad():
             for batch in loader:
                 batch = batch.to(self.device, non_blocking=self.non_blocking)
-                preds = self.model(batch.x, batch.edge_index, batch.edge_attr, batch.batch)
-                target = batch.y_trajectory if self.is_trajectory else batch.y
-                
-                loss = self.criterion(preds, target)
+                preds = self._forward_batch(batch)
+                target = self._target_batch(batch)
+
+                loss = self._compute_loss(preds, target)
                 total_loss += loss.item() * batch.num_graphs
                 
                 all_preds.append(preds.cpu().numpy())
@@ -253,6 +359,19 @@ class TrainingPipeline:
         preds_np = np.concatenate(all_preds, axis=0)
         targets_np = np.concatenate(all_targets, axis=0)
         
+        if preds_np.ndim == 3 and targets_np.ndim == 3:
+            # [nodes, horizon, mechanisms] targets of the temporal models
+            trajectory_metrics = compute_mechanism_trajectory_metrics(preds_np, targets_np)
+            aggregate = trajectory_metrics['aggregate']
+            metrics = {
+                'loss': avg_loss,
+                'mae': float(aggregate['mae']),
+                'rmse': float(aggregate['rmse']),
+                'r2': float(aggregate['r2']),
+                'trajectory_metrics': trajectory_metrics,
+            }
+            return metrics
+
         mae = mean_absolute_error(targets_np, preds_np)
         rmse = np.sqrt(mean_squared_error(targets_np, preds_np))
         r2 = r2_score(targets_np, preds_np)

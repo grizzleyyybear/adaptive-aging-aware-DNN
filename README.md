@@ -28,14 +28,15 @@ checked-in checkpoints, the simulator and the physics aging model.
 6. [Installation](#installation)
 7. [Reproducing the paper (no training)](#reproducing-the-paper-no-training)
 8. [Training](#training)
-9. [Command-line reference](#command-line-reference)
-10. [Outputs and artifacts](#outputs-and-artifacts)
-11. [Tests](#tests)
-12. [Building the paper](#building-the-paper)
-13. [Limitations](#limitations)
-14. [Corrections to earlier results](#corrections-to-earlier-results)
-15. [Troubleshooting](#troubleshooting)
-16. [Citation](#citation)
+9. [Mechanism physics and the temporal model](#mechanism-physics-and-the-temporal-model)
+10. [Command-line reference](#command-line-reference)
+11. [Outputs and artifacts](#outputs-and-artifacts)
+12. [Tests](#tests)
+13. [Building the paper](#building-the-paper)
+14. [Limitations](#limitations)
+15. [Corrections to earlier results](#corrections-to-earlier-results)
+16. [Troubleshooting](#troubleshooting)
+17. [Citation](#citation)
 
 ---
 
@@ -128,6 +129,16 @@ Training labels come from textbook NBTI, HCI and TDDB models
 (`aging_models/aging_label_generator.py`), combined as
 `0.40·NBTI + 0.35·HCI + 0.25·TDDB`. The coefficients are uncalibrated.
 
+There are two physics modes, selected by `accelerator.physics` (`run_eval.py --physics`):
+
+- **`legacy`** (default) is the released label model: closed-form scores at a fixed supply
+  voltage and temperature, with a time-independent TDDB proxy. Every number in the paper and
+  the released checkpoints use it, and it regenerates the released dataset bit for bit.
+- **`mechanism`** carries raw NBTI/HCI/TDDB degradation state across simulator intervals. It
+  adds voltage and Arrhenius temperature acceleration, a Weibull TDDB hazard, and the
+  simulator's compact thermal model, which also becomes input feature 4. It powers the
+  temporal pipeline below. No results from it are reported yet.
+
 ## Repository layout
 
 | Path | Contents |
@@ -153,7 +164,11 @@ Training labels come from textbook NBTI, HCI and TDDB models
 | `configs/` | YAML configs (accelerator, aging technology, workloads, training, experiments). |
 | `checkpoints/` | Released predictor, trajectory and PPO checkpoints. |
 | `paper/` | LaTeX source, compiled PDF, figures (`assets/`) and measured tables (`tables/`). |
-| `tests/` | pytest suite (29 tests, including an end-to-end smoke run). |
+| `models/temporal_gnn.py`, `models/current_mechanism_trajectory_gnn.py` | Temporal (GRU over per-frame graph encodings) and matched static mechanism-trajectory models. |
+| `experiments/static_temporal_comparison.py`, `experiments/temporal_refinement.py`, `experiments/final_temporal_validation.py`, `experiments/refinement_utils.py` | Controlled static-versus-temporal experiments. |
+| `evaluation/trajectory_metrics.py`, `evaluation/target_distribution.py` | Per-mechanism, per-horizon trajectory metrics; target variance and saturation audit. |
+| `scripts/compare_static_temporal.py`, `scripts/run_final_temporal_validation.py`, `scripts/run_temporal_*.py`, `scripts/audit_temporal_targets.py`, `scripts/run_refinement_diagnostics.py`, `scripts/check_thermal_ranges.py` | Temporal-pipeline entry points (mechanism physics). |
+| `tests/` | pytest suite (113 tests, including an end-to-end smoke run and the temporal pipeline). |
 
 ## Installation
 
@@ -240,6 +255,42 @@ released `checkpoints/` and `eval_results.json` stay untouched.
 | E4 | Variation-aware surrogate, scored by the physics model | the main open question |
 | E5 | PPO in the variation setting with a 20× budget, 3 seeds | PPO negative result |
 | E6 | Optional model and simulator upgrades | simplified inputs and labels |
+| E7 | Mechanism physics: static-vs-temporal validation; hybrid model on mechanism labels | extrapolated trajectory labels, time-independent TDDB |
+
+## Mechanism physics and the temporal model
+
+This part of the code was contributed by Satyam Singh. It trains on causal sequences
+instead of snapshots. Each sample of the `--physics mechanism` dataset simulates four past
+intervals and ten future ones, carrying the raw NBTI/HCI/TDDB state from one interval to the
+next. Workloads cycle through the five models and each interval gets a fresh random mapping.
+
+```text
+x_history:                [N, 4, 8]    past node features (x == x_history[:, -1])
+y_mechanism_trajectory:   [N, 10, 3]   future (NBTI, HCI, TDDB), normalised
+y_trajectory:             [N, 10]      future composite score
+```
+
+`TemporalMechanismTrajectoryGNN` applies the shared GCN/GAT/transformer encoder to each
+frame, runs a GRU over the node sequences, and predicts `[N, 10, 3]` directly.
+`CurrentMechanismTrajectoryGNN` is the matched static control: same encoder, but it sees only
+the cutoff frame. All temporal scripts load their config through
+`scripts/compare_static_temporal.load_config`, which sets `physics: mechanism`.
+
+```bash
+# Target audit: variance, saturation and future-state increments
+python scripts/audit_temporal_targets.py --dataset-size 512 --seed 42   --output-dir outputs/refinement/target_audit
+
+# Final fair comparison: both families over the same learning rates and seeds,
+# selected by mean validation loss only, then test metrics and history diagnostics
+python scripts/run_final_temporal_validation.py   --dataset-size 512 --dataset-seed 42 --split-seed 42   --seeds 42 123 2026 --learning-rates 1e-4 3e-4 1e-3   --epochs 50 --batch-size 32 --device cuda:0   --output-dir outputs/final_temporal_validation
+```
+
+`scripts/compare_static_temporal.py` (one reference comparison),
+`run_temporal_history_ablation.py`, `run_temporal_learning_rate_sweep.py` and
+`run_temporal_multiseed.py` cover the individual steps; each has `--help`. Normalised TDDB
+targets have very low variance, so report TDDB R² but do not decide on it. This pipeline has
+been tested end to end on small settings only. No temporal results are claimed here or in the
+paper; [`TRAINING_PLAN.md`](TRAINING_PLAN.md) (E7) gives the runs and success criteria.
 
 ## Command-line reference
 
@@ -261,6 +312,7 @@ released `checkpoints/` and `eval_results.json` stay untouched.
 | `--ppo-use-predictor` | off | PPO environment uses the learned predictor and trajectory head. |
 | `--ppo-hidden N` | 128 | PPO actor-critic width. |
 | `--pe-array R,C` | 4,4 | Simulated PE array, shared by data generation and runtime. |
+| `--physics legacy\|mechanism` | legacy | Aging physics; see [How the pipeline works](#how-the-pipeline-works). `mechanism` excludes `--aging-variation` and `--aging-recovery`. |
 | `--aging-technology NAME` | custom | `28nm_bulk`, `14nm_finfet`, `7nm_finfet` presets. |
 | `--aging-variation S` | 0 | Per-node lognormal process variation σ. |
 | `--aging-recovery C` | 0 | NBTI recovery coefficient. |
@@ -270,7 +322,7 @@ released `checkpoints/` and `eval_results.json` stay untouched.
 | `--resume` / `--fresh` | fresh | Resume an interrupted run stage by stage (for SLURM requeue). |
 
 Each non-default value of `--dataset-size`, `--data-seed`, `--pe-array`, `--aging-variation`,
-`--aging-recovery` and `--aging-technology` gets its own dataset cache file in
+`--aging-recovery`, `--aging-technology` and `--physics` gets its own dataset cache file in
 `data/processed/`.
 
 ## Outputs and artifacts
@@ -291,9 +343,10 @@ Each non-default value of `--dataset-size`, `--data-seed`, `--pe-array`, `--agin
 python -m pytest -q
 ```
 
-The suite covers the graph, simulator, aging models, dataset, models, NSGA-II, the RL
-environment, metrics, trace loaders, resume logic and an end-to-end smoke pipeline. It has 29
-tests and takes about 1–15 minutes depending on machine load.
+The suite covers the graph, simulator, thermal model, both physics modes, dataset, models
+(including the temporal ones), NSGA-II, the RL environment, metrics, trace loaders, resume
+logic, the temporal experiment drivers and an end-to-end smoke pipeline. It has 113 tests
+and takes about 2–15 minutes depending on machine load.
 
 ## Building the paper
 
@@ -312,8 +365,10 @@ Unicode encoding there. pdflatex output is unchanged. A prebuilt `paper/main.pdf
 - **Single training seed.** The bootstrap CIs cover test sampling only.
 - **Saturated mapping objective.** Simulated router traffic does not depend on the mapping, and
   without variation all MAC clusters are identical.
-- **Simplified labels.** TDDB is effectively zero, and trajectory labels are a smooth
-  extrapolation of the current state.
+- **Simplified labels.** In the released (legacy) physics, TDDB is effectively zero and
+  trajectory labels are a smooth extrapolation of the current state. The `mechanism` physics
+  and the causal temporal dataset address both, but they have not been trained at scale yet
+  (TRAINING_PLAN E7).
 - **Simplified model inputs.** The graph layers ignore edge attributes, and feature 3 duplicates
   feature 0.
 - **Reduced workloads.** Workloads are 12–15-layer abstractions without attention score or

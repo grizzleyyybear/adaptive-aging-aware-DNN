@@ -16,6 +16,8 @@ from omegaconf import DictConfig, OmegaConf
 from tqdm import tqdm
 from torch_geometric.data import Data, InMemoryDataset
 
+from aging_models.aging_label_generator import physics_mode
+
 logger = logging.getLogger(__name__)
 
 
@@ -32,16 +34,30 @@ class AgingDataset(InMemoryDataset):
       workload_emb   : one-hot       [W]      float32
       latency        : scalar        [1]      float32
       energy         : scalar        [1]      float32
+
+    With accelerator.physics == "mechanism" each sample is instead a causal simulator
+    sequence (HISTORY_LENGTH past intervals, then k future ones) and also carries:
+      x_history              : past node features   [N, T, 8]  (x == x_history[:, -1])
+      temperature_history_k  : past temperatures    [N, T]
+      y_mechanisms           : [NBTI, HCI, TDDB]    [N, 3]
+      y_mechanism_trajectory : future mechanisms    [N, k, 3]
     """
 
     WORKLOAD_LIST = [
         "ResNet-50", "MobileNetV2", "EfficientNet-B4", "BERT-Base", "ViT-B/16"
     ]
     FEATURE_DIM = 8
+    # Schema of the mechanism-physics (temporal) samples; part of their cache name.
+    FEATURE_SCHEMA_VERSION = 3
+    LABEL_SCHEMA_VERSION = 8
+    # Four real simulator intervals provide a compact causal context while
+    # preserving the existing ten-step prediction horizon by default.
+    HISTORY_LENGTH = 4
     HORIZON = 10
     SECONDS_PER_STEP = 3600.0
     DEFAULT_CFG = {
         "accelerator": {
+            "physics": "legacy",
             "pe_array": [4, 4],
             "pe_array_rows": 4,
             "pe_array_cols": 4,
@@ -49,6 +65,10 @@ class AgingDataset(InMemoryDataset):
             "sram_banks": 8,
             "noc_routers": 4,
             "num_layers": 10,
+            "ambient_temperature_k": 318.15,
+            "thermal_package_rth_k_per_w": 1.5,
+            "thermal_local_rth_k_per_w": 60.0,
+            "max_temperature_k": 398.15,
         },
         "workloads": [],
         "activity_traces": {
@@ -75,6 +95,19 @@ class AgingDataset(InMemoryDataset):
             "hci_m": 0.5,
             "tddb_k": 2.5,
             "tddb_beta": 10.0,
+            # accelerator.physics == "mechanism" only
+            "voltage_ref_v": 0.8,
+            "temperature_ref_k": 373.0,
+            "nbti_voltage_exp": 4.0,
+            "nbti_ea_ev": 0.15,
+            "hci_time_exp": 0.5,
+            "hci_voltage_exp": 3.0,
+            "hci_ea_ev": 0.10,
+            "tddb_field_gamma": 2.5,
+            "tddb_weibull_beta": 2.0,
+            "tddb_eta_ref_s": 5_000_000.0,
+            "tddb_field_ref": 0.8,
+            "tddb_ea_ev": 0.30,
         },
         "planning": {
             "failure_threshold": 0.8,
@@ -112,6 +145,7 @@ class AgingDataset(InMemoryDataset):
         self.cfg = OmegaConf.merge(base_cfg, OmegaConf.create(user_cfg))
         self.seed = seed
         self._acc_cfg = self.cfg.accelerator
+        self.physics = physics_mode(self.cfg)
         self.horizon = int(self.cfg.model.get("prediction_horizon", self.HORIZON))
         self.dataset_source = str(self.cfg.dataset.get("source", "synthetic"))
         self.dataset_version = str(self.cfg.dataset.get("version", "synthetic-v1"))
@@ -149,6 +183,9 @@ class AgingDataset(InMemoryDataset):
             extra += f"_rec{float(recovery.get('coefficient')):g}"
         if self.seed != 42:
             extra += f"_s{self.seed}"
+        if self.physics == "mechanism":
+            extra += (f"_mechanism_fv{self.FEATURE_SCHEMA_VERSION}"
+                      f"_labels_v{self.LABEL_SCHEMA_VERSION}_hist{self.HISTORY_LENGTH}")
         return [f"aging_{source}_{version}_{tech}_{self.split}_{self.size}_mac{n_mac}_feat{self.FEATURE_DIM}{extra}.pt"]
 
     def download(self) -> None:
@@ -190,8 +227,17 @@ class AgingDataset(InMemoryDataset):
 
         data_list: List[Data] = []
         logger.info(f"Generating {self.size} samples [{self.split}]...")
+        if self.physics == "mechanism" and self.dataset_source == "imported_trace":
+            raise ValueError("imported traces carry no temperatures; use accelerator.physics=legacy with them")
 
         for idx in tqdm(range(self.size), desc=f"AgingDataset[{self.split}]"):
+            if self.physics == "mechanism":
+                data_list.append(self._temporal_sample(
+                    rng, simulator, workload_runner, feature_builder, aging_gen, acc_graph,
+                    num_nodes, source_id, label_meta,
+                ))
+                continue
+
             # --- Select workload ---
             wl_name = workload_list[int(rng.integers(0, len(workload_list)))]
             wl_idx = workload_list.index(wl_name)
@@ -313,6 +359,125 @@ class AgingDataset(InMemoryDataset):
         self.save(data_list, self.processed_paths[0])
         logger.info(
             f"Saved {len(data_list)} samples → {self.processed_paths[0]}"
+        )
+
+    def _temporal_sample(self, rng, simulator, workload_runner, feature_builder, aging_gen, acc_graph,
+                         num_nodes: int, source_id: int, label_meta: dict) -> Data:
+        """One causal sample under mechanism physics: HISTORY_LENGTH past simulator
+        intervals (inputs) followed by `horizon` future ones (targets), with the raw
+        NBTI/HCI/TDDB state carried across intervals."""
+        num_macs = int(self._acc_cfg.get("mac_clusters", self._acc_cfg.get("num_mac_clusters", 64)))
+        voltage_v = float(self._acc_cfg.get("voltage_v", self._acc_cfg.get("supply_voltage", 0.8)))
+
+        # Initial age is applied once as raw preconditioning, never as a
+        # delta time.  Subsequent state updates use SECONDS_PER_STEP only.
+        initial_age_s = float(rng.uniform(3600, 1_800_000))
+        workload_start = int(rng.integers(0, len(self.WORKLOAD_LIST)))
+        state = None
+        history_features: list[torch.Tensor] = []
+        history_temperatures: list[np.ndarray] = []
+        future_mechanisms: list[np.ndarray] = []
+        future_composites: list[np.ndarray] = []
+        cutoff_result = cutoff_mapping = cutoff_mechanisms = None
+        cutoff_workload = ""
+
+        # A seeded cycle through the existing workload pool guarantees
+        # temporal variation without inventing a separate scheduler.
+        for step in range(self.HISTORY_LENGTH + self.horizon):
+            wl_idx = (workload_start + step) % len(self.WORKLOAD_LIST)
+            wl_name = self.WORKLOAD_LIST[wl_idx]
+            layers = workload_runner.get_workload_layers(wl_name)
+            mapping = rng.integers(0, max(num_macs, 1), size=len(layers)).astype(np.int32)
+            result = simulator.run_workload(layers, mapping)
+
+            temperature_k = np.asarray(result.temperature_k, dtype=np.float32)
+            if temperature_k.shape != (num_nodes,):
+                raise ValueError(
+                    f"simulator temperature_k must have shape ({num_nodes},), got {temperature_k.shape}"
+                )
+            activity = {
+                "switching_activity": result.switching_activity,
+                "mac_utilization": result.mac_utilization,
+                "sram_access_rate": result.sram_access_rate,
+                "noc_traffic": result.noc_traffic,
+                "voltage": np.full(num_nodes, voltage_v, dtype=np.float32),
+                "temperature_k": temperature_k,
+            }
+
+            if state is None:
+                state = aging_gen.compute_raw_state(activity, initial_age_s)
+
+            # The feature age represents the device age at this interval's
+            # endpoint, matching the persistent state after this update.
+            elapsed_age_s = initial_age_s + (step + 1) * self.SECONDS_PER_STEP
+            node_features = feature_builder.build_node_features(
+                activity_dict=activity,
+                workload_name=wl_name,
+                latency=result.total_latency_cycles,
+                energy=result.total_energy_pj,
+                stress_time_s=elapsed_age_s,
+            )
+            state = aging_gen.step_state(state, activity, self.SECONDS_PER_STEP)
+            mechanisms = aging_gen.state_to_mechanisms(state)
+
+            if step < self.HISTORY_LENGTH:
+                history_features.append(node_features)
+                history_temperatures.append(temperature_k)
+                if step == self.HISTORY_LENGTH - 1:
+                    cutoff_result = result
+                    cutoff_mapping = mapping
+                    cutoff_mechanisms = mechanisms
+                    cutoff_workload = wl_name
+            else:
+                future_mechanisms.append(mechanisms)
+                future_composites.append(aging_gen.combine_mechanisms(mechanisms))
+
+        assert cutoff_result is not None and cutoff_mapping is not None and cutoff_mechanisms is not None
+        x_history = torch.stack(history_features, dim=1)  # [N, T, 8]
+        node_features = x_history[:, -1, :]
+        temperature_history_k = torch.tensor(np.stack(history_temperatures, axis=1), dtype=torch.float32)
+        mechanisms = cutoff_mechanisms
+        aging_score = aging_gen.combine_mechanisms(mechanisms)
+        y_mechanism_trajectory = torch.tensor(np.stack(future_mechanisms, axis=1), dtype=torch.float32)  # [N, H, 3]
+        y_trajectory = torch.tensor(np.stack(future_composites, axis=1), dtype=torch.float32)  # [N, H]
+        result, mapping, wl_name = cutoff_result, cutoff_mapping, cutoff_workload
+        wl_idx = self.WORKLOAD_LIST.index(wl_name)
+        stress_time = initial_age_s + self.HISTORY_LENGTH * self.SECONDS_PER_STEP
+
+        pyg_data = acc_graph.to_pyg(node_features)
+        assert pyg_data.edge_index.shape[0] == 2 and pyg_data.edge_index.dtype == torch.long
+
+        wl_emb = torch.zeros(len(self.WORKLOAD_LIST), dtype=torch.float32)
+        wl_emb[wl_idx] = 1.0
+        lat_norm = float(min(result.total_latency_cycles / 1e8, 1.0))
+        eng_norm = float(min(result.total_energy_pj / 1e9, 1.0))
+
+        max_map_len = 64
+        map_arr = mapping[:max_map_len].astype(np.float32) / max(num_macs - 1, 1)
+        if len(map_arr) < max_map_len:
+            map_arr = np.pad(map_arr, (0, max_map_len - len(map_arr)))
+
+        return Data(
+            x=pyg_data.x,                                   # [N, 8]
+            x_history=x_history,                            # [N, HISTORY_LENGTH, 8]
+            temperature_history_k=temperature_history_k,    # [N, HISTORY_LENGTH]
+            edge_index=pyg_data.edge_index,                 # [2, E] long
+            edge_attr=pyg_data.edge_attr,                   # [E, 2]
+            y=torch.tensor(aging_score, dtype=torch.float32).unsqueeze(1),  # [N, 1]
+            y_mechanisms=torch.tensor(mechanisms, dtype=torch.float32),     # [N, 3]
+            y_trajectory=y_trajectory,                      # [N, HORIZON]
+            y_mechanism_trajectory=y_mechanism_trajectory,  # [N, HORIZON, 3]
+            workload_emb=wl_emb,                            # [5]
+            mapping=torch.tensor(map_arr, dtype=torch.float32),  # [64]
+            stress_time=torch.tensor([stress_time], dtype=torch.float32),
+            latency=torch.tensor([lat_norm]),
+            energy=torch.tensor([eng_norm]),
+            dataset_source_id=torch.tensor([source_id], dtype=torch.long),
+            technology_node_nm=torch.tensor([label_meta["technology_node_nm"]], dtype=torch.long),
+            label_model_version_id=torch.tensor([self._stable_id(label_meta["label_model_version"])], dtype=torch.long),
+            sample_seed=torch.tensor([self.seed], dtype=torch.long),
+            trace_id=torch.tensor([-1], dtype=torch.long),
+            num_nodes=num_nodes,
         )
 
     def add_sample(self, data: Data) -> None:

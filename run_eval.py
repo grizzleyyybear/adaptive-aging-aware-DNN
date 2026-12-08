@@ -149,6 +149,11 @@ PREDICT_ONLY = "--predict-only" in sys.argv  # stop after predictor + trajectory
 # defaults (pe_array_rows/cols = 4) overrode the 16x16 pe_array, while NSGA-II and PPO used 16x16.
 # Now explicit and shared by data generation and runtime; 4,4 reproduces the released checkpoints.
 PE_ARRAY = [int(v) for v in _arg_value("--pe-array", "4,4", str).split(",")]
+# Aging physics (accelerator.physics): "legacy" = released label model; "mechanism" = stateful
+# NBTI/HCI/TDDB with voltage/temperature acceleration and the thermal model (causal temporal dataset).
+PHYSICS = _arg_value("--physics", "legacy", str)
+if PHYSICS not in ("legacy", "mechanism"):
+    raise SystemExit(f"--physics must be legacy or mechanism, got {PHYSICS!r}")
 
 TRAIN_EPOCHS = PRED_EPOCHS  # kept for backward compat display
 
@@ -178,7 +183,8 @@ def _save_results(mode_label, dataset_size, predictor_metrics, trajectory_metric
         "nsga2": nsga2_metrics,
         "ppo": ppo_metrics,
         "run": {"seed": SEED, "data_seed": DATA_SEED, "components": ["gcn", "gat", "transformer"] if COMPONENTS is None else COMPONENTS,
-                "ppo_use_predictor": PPO_USE_PREDICTOR, "ppo_hidden": PPO_HIDDEN, "pe_array": PE_ARRAY},
+                "ppo_use_predictor": PPO_USE_PREDICTOR, "ppo_hidden": PPO_HIDDEN, "pe_array": PE_ARRAY,
+                "physics": PHYSICS},
     }
     if completed_stages is not None:
         payload["completed_stages"] = sorted(completed_stages)
@@ -231,6 +237,7 @@ def build_config(epochs=None, patience=None):
     return OmegaConf.create({
         "seed": 42,
         "accelerator": {
+            "physics": PHYSICS,
             "num_mac_clusters": 16, "mac_clusters": 16,
             "num_sram_banks": 8, "sram_banks": 8,
             "num_noc_routers": 4, "noc_routers": 4,
